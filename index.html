@@ -1043,23 +1043,184 @@
         <button type="button" class="advisor-mode-btn" data-mode="scholarships" onclick="selectAdvisorMode(this, 'scholarships')" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">🎓 مستشار المنح والـ CV</button>
         <button type="button" class="advisor-mode-btn" data-mode="mock_judge" onclick="selectAdvisorMode(this, 'mock_judge')" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">🎤 محاكي لجنة التحكيم</button>
     </div>
+    let currentAdvisorMode = 'deep_research';
+let advisorChatHistory = [];
 
-    <!-- خانة مفتاح Gemini API (تُحفظ تلقائياً في جهاز الطالب) -->
-    <details style="margin-bottom: 10px; font-size: 12px; color: var(--text-muted);">
-        <summary style="cursor: pointer; font-weight: bold;">⚙️ إعدادات الذكاء الاصطناعي المتقدم (Gemini API Key)</summary>
-        <div style="display: flex; gap: 8px; margin-top: 6px;">
-            <input type="password" id="geminiApiKeyInput" placeholder="الصق مفتاح Gemini API المجاني هنا..." style="flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <button type="button" onclick="saveGeminiKey()" style="padding: 6px 12px; border-radius: 6px; background: #0f766e; color: #fff; border: none; cursor: pointer;">حفظ</button>
-        </div>
-    </details>
+// تحديث أزرار الأوضاع لتشمل البحث المتعمق وتدقيق المنهجية والمنح والتحكيم
+function initDeepAdvisorUI() {
+    const modesContainer = document.getElementById('advisorModes');
+    if (!modesContainer) return;
+    modesContainer.innerHTML = `
+        <button type="button" class="advisor-mode-btn" data-mode="deep_research" onclick="selectAdvisorMode(this, 'deep_research')" style="padding: 7px 12px; border-radius: 8px; border: 1px solid #101D36; background: #101D36; color: #fff; cursor: pointer; font-size: 12px; font-weight: bold;">🔬 بحث علمي متعمق (ISEF)</button>
+        <button type="button" class="advisor-mode-btn" data-mode="methodology_audit" onclick="selectAdvisorMode(this, 'methodology_audit')" style="padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">📐 هندسة التجربة والإحصاء</button>
+        <button type="button" class="advisor-mode-btn" data-mode="scholarships_deep" onclick="selectAdvisorMode(this, 'scholarships_deep')" style="padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">🎓 مطابقة المنح والـ SOP</button>
+        <button type="button" class="advisor-mode-btn" data-mode="mock_judge" onclick="selectAdvisorMode(this, 'mock_judge')" style="padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">⚖️ محاكي تحكيم ISEF الصارم</button>
+    `;
+}
+document.addEventListener('DOMContentLoaded', initDeepAdvisorUI);
 
-    <textarea id="aiPrompt" rows="3" placeholder="اكتب فكرة مشروعك، أو تخصصك، أو سؤالك عن المنح هنا..."></textarea>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="action-btn" id="t-chatBtn" onclick="askAI()">✨ إرسال للباحث المستشار</button>
-        <button type="button" onclick="copyAdvisorResponse()" style="padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; cursor: pointer; font-weight: bold;">📋 نسخ التقرير</button>
-    </div>
-    <div id="aiChatResponse" class="ai-output" style="white-space: pre-wrap; line-height: 1.7;">ستظهر خطتك البحثية أو استشارتك الأكاديمية المفصلة هنا...</div>
-</div>
+function selectAdvisorMode(btn, mode) {
+    currentAdvisorMode = mode;
+    document.querySelectorAll('.advisor-mode-btn').forEach(b => {
+        b.style.background = '#f8fafc';
+        b.style.color = '#1e293b';
+        b.style.borderColor = '#cbd5e1';
+        b.style.fontWeight = 'normal';
+    });
+    btn.style.background = '#101D36';
+    btn.style.color = '#fff';
+    btn.style.borderColor = '#101D36';
+    btn.style.fontWeight = 'bold';
+
+    const placeholders = {
+        deep_research: 'اكتب المشكلة البحثية أو الفكرة المبدئية للحصول على تقرير علمي متكامل (فجوة بحثية + فرضية + بروتوكول + نماذج ISEF)...',
+        methodology_audit: 'اكتب متغيرات تجربتك وحجم العينة للحصول على تصميم إحصائي دقيق (T-Test / ANOVA) وخطة تقليل الأخطاء...',
+        scholarships_deep: 'اكتب درجتك، مستواك في الإنجليزية، وأنشطتك لترشيح المنح المناسبة مع هيكل خطاب الدافع...',
+        mock_judge: 'اشرح مشروعك ونتائجه الأولية لبدء جلسة استجواب تحكيمية صارمة على مستوى التصفيات الدولية...'
+    };
+    const promptBox = document.getElementById('aiPrompt');
+    if (promptBox) promptBox.placeholder = placeholders[mode] || placeholders.deep_research;
+}
+
+function getDeepStudentProfile() {
+    const profile = JSON.parse(localStorage.getItem("isef_student_profile")) || {
+        name: "طالب باحث",
+        track: "stem",
+        interest: "all"
+    };
+    let fieldName = profile.interest || "عام";
+    if (typeof academicFields !== "undefined" && Array.isArray(academicFields)) {
+        const fieldObj = academicFields.find(f => f.value === profile.interest) || academicFields[0];
+        if (fieldObj) fieldName = `${fieldObj.ar} (${fieldObj.en})`;
+    }
+    return {
+        name: profile.name || "طالب باحث",
+        track: (profile.track || "stem").toUpperCase(),
+        field: fieldName
+    };
+}
+
+// قراءة المنح والمسابقات المخزنة في التطبيق لدمجها في إجابة المستشار
+async function getAppOpportunitiesContext() {
+    try {
+        if (typeof scholarshipsData !== 'undefined' && Array.isArray(scholarshipsData)) {
+            return scholarshipsData.slice(0, 12).map(s => `- ${s.title || s.name}: ${s.deadline || ''}`).join('\n');
+        }
+        const res = await fetch('./app-data.json');
+        if (res.ok) {
+            const data = await res.json();
+            const items = data.scholarships || data.items || [];
+            return items.slice(0, 12).map(s => `- ${s.title || s.name}`).join('\n');
+        }
+    } catch (e) {}
+    return '';
+}
+
+async function askAI() {
+    const promptInput = document.getElementById('aiPrompt');
+    const responseBox = document.getElementById('aiChatResponse');
+    const question = promptInput?.value.trim();
+
+    if (!question) {
+        responseBox.innerHTML = '⚠️ من فضلك اكتب موضوع البحث أو سؤالك الأكاديمي أولاً.';
+        return;
+    }
+
+    const student = getDeepStudentProfile();
+    const savedKey = localStorage.getItem('ssa_gemini_api_key') || document.getElementById('geminiApiKeyInput')?.value.trim();
+    const online = typeof isReallyOnline === 'function' ? isReallyOnline() : navigator.onLine;
+
+    if (!online || !savedKey) {
+        responseBox.innerHTML = `⚠️ لتشغيل محرك البحث المتعمق وجلب المراجع الحديثة والمنح الحية، تأكد من الاتصال بالإنترنت وإضافة مفتاح <b>Gemini API</b> المجاني في "إعدادات الذكاء الاصطناعي المتقدم" بالأعلى.`;
+        return;
+    }
+
+    responseBox.innerHTML = `🔬 <b>جاري إجراء تحليل بحثي متعمق يا ${student.name}...</b><br><span style="font-size:12px; color:#64748b;">يتم الآن فحص الأدبيات العلمية، معايير تحكيم ISEF، وقاعدة بيانات المنح...</span>`;
+
+    const appCatalog = await getAppOpportunitiesContext();
+
+    const modeDirectives = {
+        deep_research: `قدّم تقريراً بحثياً متعمقاً يشمل:
+1. **تحليل الفجوة البحثية (Literature Gap):** ما الذي توصلت إليه الأبحاث الحديثة وما القصور القائم.
+2. **صياغة الفرضية والهدف الهندسي (Hypothesis / Engineering Goal):** بصياغة كمية قابلة للقياس.
+3. **البروتوكول التجريبي (Experimental Protocol):** المتغير المستقل، التابع، الثوابت، المجموعة الضابطة، وعدد المحاولات (Trials).
+4. **نماذج السلامة والموافقات المطلوبة في ISEF:** (مثل Form 1, 1A, 1B, أو 2 للعالم المؤهل، أو 4 للبشر، أو 6A للمواد البيولوجية).
+5. **مؤشرات الأداء المستهدفة (KPIs)** لإثبات نجاح المشروع أمام المحكمين.`,
+
+        methodology_audit: `اعمل كخبير إحصاء ومنهجية بحثية:
+1. حدد نوع المتغيرات (كمية متصلة أم فئوية) وعيوب تصميم التجربة المحتملة (Confounding Variables).
+2. اختر الاختبار الإحصائي الدقيق (مثل T-Test, One-way ANOVA, Chi-Square, أو Regression) مع شرح سبب اختياره وكيفية تفسير قيمة (P-value < 0.05).
+3. ضع خطة لمعايرة الأجهزة وتقليل نسبة الخطأ التجريبي (Margin of Error).`,
+
+        scholarships_deep: `اعمل كمستشار قبول جامعي دولي:
+1. رشّح أنسب المنح والمسابقات للطالب بناءً على مساره (${student.track}) وتخصصه (${student.field}) مع الاستفادة من القائمة المتاحة بالتطبيق:\n${appCatalog}
+2. اكتب مخططاً تفصيلياً لخطاب الدافع (Statement of Purpose) يربط خلفيته البحثية بأهداف المنحة.
+3. حدد المتطلبات الحاسمة (اختبارات اللغة، خطابات التوصية، والجدول الزمني للتقديم).`,
+
+        mock_judge: `تقمص دور رئيس لجنة تحكيم دولية في معرض Regeneron ISEF (معايير التحكيم: 10% سؤال البحث، 15% التصميم والمنهجية، 20% التنفيذ وجمع البيانات، 20% الإبداع، 35% العرض والمقابلة):
+1. وجّه للطالب 5 أسئلة تحكيمية عميقة ومباغتة تكشف نقاط الضعف في مشروعه.
+2. تحت كل سؤال، اكتب **"ما يبحث عنه المحكم (Judge's Rubric)"** وكيفية صياغة الإجابة العلمية المقنعة بالأرقام.`
+    };
+
+    const systemInstruction = `أنت "كبير الباحثين والمستشار الأكاديمي" في منصة Smart Student Advisor.
+بيانات الطالب: الاسم (${student.name})، المسار (${student.track})، التخصص (${student.field}).
+قواعد صارمة للإجابة:
+- ممنوع العموميات أو النصائح السطحية؛ استخدم مصطلحات علمية دقيقة وأرقاماً ومنهجيات قابلة للتطبيق المعملي أو البرمجي.
+- التزم بهيكل المهمة التالية:
+${modeDirectives[currentAdvisorMode]}
+- أجب بنفس لغة سؤال الطالب (عربي فصيح علمي مع المصطلحات الإنجليزية بين قوسين، أو إنجليزي أكاديمي).`;
+
+    advisorChatHistory.push({ role: 'user', text: question });
+    if (advisorChatHistory.length > 6) advisorChatHistory = advisorChatHistory.slice(-6);
+
+    try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents: advisorChatHistory.map(m => ({
+                    role: m.role === 'assistant' ? 'model' : 'user',
+                    parts: [{ text: m.text }]
+                })),
+                // تفعيل البحث الحي في Google لجلب أحدث الدراسات والمنح
+                tools: [{ google_search: {} }],
+                generationConfig: {
+                    temperature: 0.4,
+                    maxOutputTokens: 4096
+                }
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API Error');
+
+        const candidate = data.candidates?.[0];
+        const reply = candidate?.content?.parts?.map(p => p.text || '').join('') || 'لم يتم استلام رد.';
+        advisorChatHistory.push({ role: 'assistant', text: reply });
+
+        // استخراج روابط المصادر العلمية التي استند إليها البحث الحي
+        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+        const sourcesHtml = chunks
+            .filter(c => c.web?.uri && c.web?.title)
+            .slice(0, 5)
+            .map(c => `<li><a href="${c.web.uri}" target="_blank" rel="noopener" style="color:#2563eb; text-decoration:underline;">${c.web.title}</a></li>`)
+            .join('');
+
+        // تنسيق العناوين العريضة والسطور بشكل واضح ومقروء
+        const formattedReply = reply
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+
+        responseBox.innerHTML = `
+            <div style="line-height: 1.85; font-size: 14px;">${formattedReply}</div>
+            ${sourcesHtml ? `<div style="margin-top:16px; padding-top:12px; border-top:1px solid #cbd5e1; font-size:12px;"><strong>📚 مراجع ومصادر حية تم الاستناد إليها:</strong><ul style="margin:6px 0 0; padding-inline-start:18px;">${sourcesHtml}</ul></div>` : ''}
+        `;
+    } catch (err) {
+        responseBox.innerHTML = `⚠️ تعذر إتمام البحث المتعمق: ${err.message}`;
+    }
+}
         <!-- 4. Document Auditor Tab -->
         <div id="tab-audit" class="tab-content">
             <div id="auditOfflineAlert" class="offline-notice">⚠️ You are currently offline. Document auditing requires an internet connection.</div>
