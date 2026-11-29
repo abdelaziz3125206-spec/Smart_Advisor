@@ -30169,5 +30169,21 @@ function patchProfileSaveButton() {
     langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
 </script>
+    <script>
+window.addEventListener('load', () => {
+  // إخفاء أي أزرار أو بطاقات مكررة للمستشار الذكي خارج تبويب AI Advisor
+  document.querySelectorAll('button, a').forEach(el => {
+    const txt = (el.innerText || '').trim();
+    if (txt.includes('راجع جاهزيتي مع المستشار الذكي')) {
+      el.onclick = (e) => {
+        e.preventDefault();
+        const navBtn = Array.from(document.querySelectorAll('button, a, div')).find(n => (n.innerText || '').trim() === 'AI Advisor');
+        if (navBtn) navBtn.click();
+        document.getElementById('tab-chat')?.scrollIntoView({ behavior: 'smooth' });
+      };
+    }
+  });
+});
+</script>
 </body>
 </html>
