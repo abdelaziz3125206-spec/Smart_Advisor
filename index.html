@@ -27245,23 +27245,61 @@ function patchProfileSaveButton() {
           <option value="University">${en ? 'University / Other' : 'جامعي / أخرى'}</option>
         </select>
       </div>
+// 1. تفعيل زر إرسال التقييم وحفظه وعرضه فوراً
+    const submitRatingBtn = card.querySelector('#ssa-v33-btn');
+    const msgBox = card.querySelector('#ssa-v33-msg');
 
-      <textarea id="ssa-v33-notes" class="ssa-v33-textarea" placeholder="${en ? 'Write your feedback or a scholarship/competition you want added...' : 'اكتب تقييمك أو اقتراحك أو أي منحة/مسابقة تتمنى إضافتها...'}"></textarea>
+    function renderV33Reviews() {
+      const list = JSON.parse(localStorage.getItem('ssa_v33_reviews') || '[]');
+      let listBox = card.querySelector('#ssa-v33-reviews-list');
+      if (!listBox) {
+        listBox = document.createElement('div');
+        listBox.id = 'ssa-v33-reviews-list';
+        listBox.style.cssText = 'margin-top:14px; display:flex; flex-direction:column; gap:8px;';
+        card.appendChild(listBox);
+      }
+      listBox.innerHTML = list.slice(0, 5).map(item => `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between; font-weight:bold; color:#0f172a;">
+            <span>👤 ${item.name} (${item.track})</span>
+            <span>${'⭐'.repeat(item.stars || 5)}</span>
+          </div>
+          <p style="margin:6px 0 0; color:#334155;">${item.notes}</p>
+        </div>
+      `).join('');
+    }
 
-      <button type="button" id="ssa-v33-btn" class="ssa-v33-submit">
-        📩 ${en ? 'Submit Rating & Feedback' : 'إرسال التقييم والملاحظات'}
-      </button>
+    if (submitRatingBtn) {
+      submitRatingBtn.onclick = () => {
+        const nameInput = card.querySelector('input');
+        const trackSelect = card.querySelector('select');
+        const notesInput = card.querySelector('#ssa-v33-notes');
 
-      <div id="ssa-v33-msg" class="ssa-v33-msg"></div>
-    `;
+        const name = (nameInput?.value || 'طالب').trim();
+        const track = trackSelect?.value || 'STEM';
+        const notes = (notesInput?.value || '').trim();
 
-    refreshStars(card);
+        if (!notes) {
+          if (msgBox) {
+            msgBox.style.color = '#dc2626';
+            msgBox.innerText = en ? '⚠️ Please write your feedback first.' : '⚠️ من فضلك اكتب تقييمك أو اقتراحك أولاً.';
+          }
+          return;
+        }
 
-    card.querySelectorAll('.ssa-v33-star').forEach(btn => {
-      btn.onclick = () => {
-        stars = Number(btn.getAttribute('data-v'));
-        refreshStars(card);
+        const saved = JSON.parse(localStorage.getItem('ssa_v33_reviews') || '[]');
+        saved.unshift({ name, track, notes, stars: typeof stars !== 'undefined' ? stars : 5 });
+        localStorage.setItem('ssa_v33_reviews', JSON.stringify(saved));
+
+        if (notesInput) notesInput.value = '';
+        if (msgBox) {
+          msgBox.style.color = '#059669';
+          msgBox.innerText = en ? `✅ Thank you ${name}! Your feedback has been saved.` : `✅ شكراً لك يا ${name}! تم حفظ تقييمك بنجاح.`;
+        }
+        renderV33Reviews();
       };
+    }
+    renderV33Reviews();
     });
 
     const submitBtn = card.querySelector('#ssa-v33-btn');
