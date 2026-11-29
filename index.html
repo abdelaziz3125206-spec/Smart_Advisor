@@ -1028,16 +1028,35 @@
             <div id="competitionsResults"></div>
         </div>
 
-        <!-- 3. AI Advisor Tab -->
-        <div id="tab-chat" class="tab-content">
-            <div id="chatOfflineAlert" class="offline-notice">⚠️ You are currently offline. The AI Advisor requires an internet connection.</div>
-            <h2 class="section-title" id="t-chatTitle">🤖 Ask the Smart Academic Advisor</h2>
-            <p id="t-chatDesc" style="font-size: 13px; color: var(--text-muted); margin-top: -8px;">Ask about scholarship application steps, CV writing, or developing your ISEF project idea:</p>
-            <textarea id="aiPrompt" rows="3" placeholder="Write your question here..."></textarea>
-            <button class="action-btn" id="t-chatBtn" onclick="askAI()">✨ Send Question to Advisor</button>
-            <div id="aiChatResponse" class="ai-output">The Smart Advisor's response will appear here...</div>
-        </div>
+<div id="tab-chat" class="tab-content">
+    <div id="chatOfflineAlert" class="offline-notice">⚠️ أنت غير متصل بالإنترنت حالياً. سيعمل المستشار بوضع التوجيه المحلي الاحتياطي.</div>
+    <h2 class="section-title" id="t-chatTitle">🤖 الباحث المستشار الذكي (Smart Research & Scholarship Advisor)</h2>
+    <p id="t-chatDesc" style="font-size: 13px; color: var(--text-muted); margin-top: -8px;">اختر وضع الاستشارة، ثم اكتب فكرتك البحثية أو سؤالك عن المنح ومسابقات ISEF:</p>
 
+    <!-- أزرار أوضاع الباحث المستشار -->
+    <div id="advisorModes" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+        <button type="button" class="advisor-mode-btn active" data-mode="isef_ideas" onclick="selectAdvisorMode(this, 'isef_ideas')" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #101D36; background: #101D36; color: #fff; cursor: pointer; font-size: 12px;">💡 مولّد أفكار ISEF</button>
+        <button type="button" class="advisor-mode-btn" data-mode="research_plan" onclick="selectAdvisorMode(this, 'research_plan')" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">📝 مدقق خطة البحث</button>
+        <button type="button" class="advisor-mode-btn" data-mode="scholarships" onclick="selectAdvisorMode(this, 'scholarships')" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">🎓 مستشار المنح والـ CV</button>
+        <button type="button" class="advisor-mode-btn" data-mode="mock_judge" onclick="selectAdvisorMode(this, 'mock_judge')" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; font-size: 12px;">🎤 محاكي لجنة التحكيم</button>
+    </div>
+
+    <!-- خانة مفتاح Gemini API (تُحفظ تلقائياً في جهاز الطالب) -->
+    <details style="margin-bottom: 10px; font-size: 12px; color: var(--text-muted);">
+        <summary style="cursor: pointer; font-weight: bold;">⚙️ إعدادات الذكاء الاصطناعي المتقدم (Gemini API Key)</summary>
+        <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <input type="password" id="geminiApiKeyInput" placeholder="الصق مفتاح Gemini API المجاني هنا..." style="flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            <button type="button" onclick="saveGeminiKey()" style="padding: 6px 12px; border-radius: 6px; background: #0f766e; color: #fff; border: none; cursor: pointer;">حفظ</button>
+        </div>
+    </details>
+
+    <textarea id="aiPrompt" rows="3" placeholder="اكتب فكرة مشروعك، أو تخصصك، أو سؤالك عن المنح هنا..."></textarea>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="action-btn" id="t-chatBtn" onclick="askAI()">✨ إرسال للباحث المستشار</button>
+        <button type="button" onclick="copyAdvisorResponse()" style="padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; cursor: pointer; font-weight: bold;">📋 نسخ التقرير</button>
+    </div>
+    <div id="aiChatResponse" class="ai-output" style="white-space: pre-wrap; line-height: 1.7;">ستظهر خطتك البحثية أو استشارتك الأكاديمية المفصلة هنا...</div>
+</div>
         <!-- 4. Document Auditor Tab -->
         <div id="tab-audit" class="tab-content">
             <div id="auditOfflineAlert" class="offline-notice">⚠️ You are currently offline. Document auditing requires an internet connection.</div>
@@ -3208,26 +3227,156 @@
         renderCompetitions();
         renderReferences();
     }
+let currentAdvisorMode = 'isef_ideas';
+let advisorChatHistory = [];
 
-    async function askAI() {
-        if (!isReallyOnline()) return alert(currentLang === 'ar' ? "أنت في وضع الأوفلاين!" : "You are offline!");
-        const prompt = document.getElementById("aiPrompt").value.trim();
-        const output = document.getElementById("aiChatResponse");
-        if (!prompt) return;
+function selectAdvisorMode(btn, mode) {
+    currentAdvisorMode = mode;
+    document.querySelectorAll('.advisor-mode-btn').forEach(b => {
+        b.style.background = '#f8fafc';
+        b.style.color = '#1e293b';
+        b.style.borderColor = '#cbd5e1';
+    });
+    btn.style.background = '#101D36';
+    btn.style.color = '#fff';
+    btn.style.borderColor = '#101D36';
 
-        const profile = JSON.parse(localStorage.getItem("isef_student_profile")) || { name: currentLang === 'ar' ? "طالب" : "Student", track: "stem", interest: "all" };
-        const fieldObj = academicFields.find(f => f.value === profile.interest) || academicFields[0];
-        const fieldName = currentLang === 'ar' ? fieldObj.ar : fieldObj.en;
+    const placeholders = {
+        isef_ideas: 'اكتب المشكلة التي تريد حلها أو مجال اهتمامك (مثل: تنقية المياه، الذكاء الاصطناعي الطبي، الطاقة)...',
+        research_plan: 'الصق ملخص خطة بحثك (الفرضية، المتغيرات، خطوات التجربة) لمراجعتها وفق معايير ISEF...',
+        scholarships: 'اكتب مرحلتك الدراسية وأهم إنجازاتك لترشيح المنح المناسبة وصياغة خطاب الدافع...',
+        mock_judge: 'اكتب عنوان مشروعك وفكرته لكي يطرح عليك محكّم ISEF أسئلة التحكيم المتوقعة...'
+    };
+    const promptBox = document.getElementById('aiPrompt');
+    if (promptBox) promptBox.placeholder = placeholders[mode] || placeholders.isef_ideas;
+}
 
-        output.innerText = currentLang === 'ar' ? "⏳ جاري تحليل سؤالك وبناء خطة نصيحة مخصصة لملفك..." : "⏳ Analyzing your question and tailoring advice...";
-        await new Promise(r => setTimeout(r, 600));
-
-        if (currentLang === 'ar') {
-            output.innerText = `أهلاً يا ${profile.name}، بناءً على مسارك (${profile.track.toUpperCase()}) وتخصصك (${fieldName}):\n\n1. بخصوص "${prompt}": تأكد أولاً من مراجعة الدليل الشامل أعلى قائمة المنح لتحديد المسابقات المناسبة لتخصصك.\n2. في سيرتك الذاتية (CV)، اذكر أرقاماً ونتائج ملموسة لمشاريعك البحثية أو الكابستون.\n3. افتح تفاصيل أي منحة تهمك وابدأ بتفعيل علامة الصح (✓) على كل مهمة تنجزها لمتابعة جاهزيتك خطوة بخطوة.`;
-        } else {
-            output.innerText = `Hello ${profile.name}, based on your track (${profile.track.toUpperCase()}) and field (${fieldName}):\n\n1. Regarding "${prompt}": Check the Complete Guide above the scholarships list to align your competition track.\n2. On your CV, quantify your research or Capstone outcomes.\n3. Open any target scholarship's details and check off (✓) each task as you complete it.`;
-        }
+function saveGeminiKey() {
+    const val = document.getElementById('geminiApiKeyInput')?.value.trim();
+    if (val) {
+        localStorage.setItem('ssa_gemini_api_key', val);
+        alert('✅ تم حفظ مفتاح الذكاء الاصطناعي بنجاح!');
     }
+}
+
+function copyAdvisorResponse() {
+    const text = document.getElementById('aiChatResponse')?.innerText || '';
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => alert('📋 تم نسخ التقرير إلى الحافظة!'));
+}
+
+function getStudentContext() {
+    const profile = JSON.parse(localStorage.getItem("isef_student_profile")) || {
+        name: "طالب",
+        track: "stem",
+        interest: "all"
+    };
+    let fieldName = profile.interest || "عام";
+    if (typeof academicFields !== "undefined" && Array.isArray(academicFields)) {
+        const fieldObj = academicFields.find(f => f.value === profile.interest) || academicFields[0];
+        if (fieldObj) fieldName = fieldObj.ar || fieldObj.en || fieldName;
+    }
+    return {
+        name: profile.name || "طالب",
+        track: (profile.track || "stem").toUpperCase(),
+        field: fieldName
+    };
+}
+
+function getSmartOfflineFallback(question, mode, student) {
+    if (mode === 'isef_ideas') {
+        return `💡 أهلاً يا ${student.name}، إليك مقترح هيكلة مشروع ISEF لمسار (${student.track}) في تخصص (${student.field}):\n\n` +
+               `1. صياغة المشكلة: حدد مشكلة واقعية قابلة للقياس الكمي مرتبطة بسؤالك (${question}).\n` +
+               `2. الفرضية العلمية (Hypothesis): "إذا تم تطبيق [المتغير المستقل]، فسيؤدي ذلك إلى تحسن في [المتغير التابع] بنسبة قابلة للقياس مقارنة بالمجموعة الضابطة (Control Group)."\n` +
+               `3. خطوات التنفيذ المقترحة:\n` +
+               `   - بناء نموذج أولي (Prototype) أو تصميم تجربة معملية بـ 3 محاولات على الأقل (Trials).\n` +
+               `   - جمع البيانات في جداول رقمية وحساب المتوسط والانحراف المعياري.\n` +
+               `   - التأكد من نماذج السلامة (ISEF Forms 1, 1A, 1B) قبل بدء التجارب.`;
+    }
+    if (mode === 'research_plan') {
+        return `📝 قائمة تدقيق خطة البحث لمشروعك يا ${student.name} وفق معايير ISEF:\n\n` +
+               `• مبررات البحث (Rationale): هل أوضحت بالأرقام أهمية المشكلة والدراسات السابقة؟\n` +
+               `• المتغيرات: هل حددت بوضوح (Independent, Dependent, Controlled Variables)؟\n` +
+               `• المجموعة الضابطة (Control Group): ضرورية لإثبات أن النتيجة سببها متغيرك التجريبي.\n` +
+               `• تحليل البيانات: حدد الاختبار الإحصائي (مثل T-Test أو ANOVA) الذي ستستخدمه لإثبات دلالة النتائج.`;
+    }
+    if (mode === 'mock_judge') {
+        return `🎤 أسئلة محاكي لجنة تحكيم ISEF لمشروعك في مجال (${student.field}):\n\n` +
+               `1. ما الجديد الذي يقدمه مشروعك مقارنة بالحلول الموجودة حالياً في الأبحاث المنشورة؟\n` +
+               `2. ما هو أكبر مصدر للخطأ (Source of Error) واجهته أثناء التجارب وكيف قمت بتقليله؟\n` +
+               `3. كيف قمت بتحديد حجم العينة وعدد مرات تكرار التجربة؟\n` +
+               `4. إذا توفرت لك ميزانية ومعدات أكبر، ما الخطوة التالية لتطوير هذا البحث؟`;
+    }
+    return `🎓 خارطة طريق المنح والتأهيل الأكاديمي لـ ${student.name} (${student.track} - ${student.field}):\n\n` +
+           `1. التوثيق: اجمع شهادات المشاركة في المعارض العلمية والأولمبياد في ملف PDF واحد.\n` +
+           `2. اللغة: ابدأ التحضير لاختبارات IELTS أو Duolingo English Test مبكراً.\n` +
+           `3. خطاب الدافع (SOP): اربط شغفك البحثي بمشكلة حقيقية تسعى لحلها في جامعتك المستهدفة.`;
+}
+
+async function askAI() {
+    const promptInput = document.getElementById('aiPrompt');
+    const responseBox = document.getElementById('aiChatResponse');
+    const question = promptInput?.value.trim();
+
+    if (!question) {
+        responseBox.innerHTML = '⚠️ من فضلك اكتب سؤالك أو فكرة مشروعك أولاً.';
+        return;
+    }
+
+    const student = getStudentContext();
+    const savedKey = localStorage.getItem('ssa_gemini_api_key') || document.getElementById('geminiApiKeyInput')?.value.trim();
+    const online = typeof isReallyOnline === 'function' ? isReallyOnline() : navigator.onLine;
+
+    responseBox.innerHTML = `⏳ جاري تحليل طلبك يا ${student.name} وإعداد التوجيه البحثي المتخصص...`;
+
+    const modeInstructions = {
+        isef_ideas: 'اقترح 3 أفكار مشاريع ISEF مبتكرة وقابلة للتنفيذ، مع صياغة الفرضية العلمية والمتغير المستقل والتابع والمجموعة الضابطة لكل فكرة.',
+        research_plan: 'راجع خطة البحث المقدمة وفق قواعد معارض ISEF الدولية، وحدد نقاط القوة، والثغرات المنهجية، ونماذج السلامة المطلوبة.',
+        scholarships: 'قدّم خطة منح دراسية مخصصة للطالب، ونصائح عملية لصياغة السيرة الذاتية الأكاديمية وخطاب الدافع بناءً على بياناته.',
+        mock_judge: 'تقمّص دور محكّم دولي في معرض ISEF؛ اطرح 4 أسئلة تحكيمية دقيقة حول مشروع الطالب مع توضيح ما يبحث عنه المحكّم في الإجابة النموذجية.'
+    };
+
+    if (!online || !savedKey) {
+        setTimeout(() => {
+            const fallback = getSmartOfflineFallback(question, currentAdvisorMode, student);
+            const tip = !savedKey ? '\n\n💡 نصيحة: لتفعيل التحليل الذكي المخصص بالذكاء الاصطناعي الكامل، افتح "إعدادات الذكاء الاصطناعي المتقدم" بالأعلى وأضف مفتاح Gemini API المجاني.' : '';
+            responseBox.innerText = fallback + tip;
+        }, 400);
+        return;
+    }
+
+    const systemInstruction = `أنت "الباحث المستشار الذكي" في تطبيق Smart Student Advisor، خبير في أبحاث ISEF والمنح الجامعية.
+بيانات الطالب: الاسم (${student.name})، المسار (${student.track})، التخصص (${student.field}).
+المهمة المطلوبة الآن: ${modeInstructions[currentAdvisorMode]}
+أجب بنفس لغة سؤال الطالب (عربي أو إنجليزي) بأسلوب أكاديمي منظم ومرقم وعملي.`;
+
+    advisorChatHistory.push({ role: 'user', text: question });
+    if (advisorChatHistory.length > 6) advisorChatHistory = advisorChatHistory.slice(-6);
+
+    try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{
+                    parts: [{
+                        text: `${systemInstruction}\n\nسجل النقاش السابق:\n${advisorChatHistory.map(m => `${m.role}: ${m.text}`).join('\n')}`
+                    }]
+                }]
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API Error');
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'لم يتم استلام رد.';
+        advisorChatHistory.push({ role: 'assistant', text: reply });
+        responseBox.innerText = reply;
+    } catch (err) {
+        const fallback = getSmartOfflineFallback(question, currentAdvisorMode, student);
+        responseBox.innerText = `⚠️ تعذر الاتصال بالخادم (${err.message})، إليك التوجيه المنهجي البديل:\n\n` + fallback;
+    }
+}
 
     async function auditDocument() {
         if (!isReallyOnline()) return alert(currentLang === 'ar' ? "أنت في وضع الأوفلاين!" : "You are offline!");
