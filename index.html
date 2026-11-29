@@ -29070,55 +29070,6 @@ function patchProfileSaveButton() {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
-
-  // 3. التقاط حدث التثبيت التلقائي من المتصفح (Android & Windows/Mac)
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    mountInstallButton();
-  });
-
-  window.__ssaV39TriggerInstall = async function () {
-    const en = isEn();
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice && choice.outcome === 'accepted') {
-        deferredInstallPrompt = null;
-      }
-      return;
-    }
-
-    // رسالة إرشادية في حال الفتح من iPhone أو متصفح يحتاج التثبيت اليدوي
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    alert(
-      isIOS
-        ? (en
-            ? 'To install on iPhone/iPad:\n1. Tap the Share button (⬆️) in Safari.\n2. Choose "Add to Home Screen".'
-            : 'لتثبيت التطبيق على الآيفون والآيباد:\n1. اضغط على زر المشاركة (⬆️) في متصفح Safari.\n2. اختر «إضافة إلى الصفحة الرئيسية» (Add to Home Screen).')
-        : (en
-            ? 'To install the app on PC or Mobile:\nOpen browser menu (⋮) and choose "Install App" or "Add to Home Screen".'
-            : 'لتثبيت التطبيق كبرنامج مستقل على الكمبيوتر أو الموبايل:\nافتح قائمة المتصفح (⋮) بالأعلى واختر «تثبيت التطبيق» (Install App) أو «الإضافة إلى الشاشة الرئيسية».')
-    );
-  };
-
-  function mountInstallButton() {
-    const actionsBar = document.querySelector('#ssa-v37-top-bar .ssa-v37-actions');
-    if (!actionsBar || document.getElementById('ssa-v39-install-btn')) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'ssa-v39-install-btn';
-    btn.className = 'ssa-v39-install-btn';
-    btn.innerHTML = isEn() ? '📲 Install App' : '📲 تثبيت التطبيق';
-    btn.onclick = window.__ssaV39TriggerInstall;
-
-    actionsBar.insertBefore(btn, actionsBar.firstChild);
-  }
-
-  ensureManifestAndMeta();
-  setTimeout(mountInstallButton, 300);
-  setTimeout(mountInstallButton, 1000);
 })();
 </script>
 <script>
