@@ -1,9 +1,23 @@
 {
-  "name": "Smart Student Advisor - مرشد الطالب الذكي",
-  "short_name": "Student Advisor",
+  "name": "مرشد الطالب الذكي - Smart Student Advisor",
+  "short_name": "Smart Advisor",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#101D36",
   "theme_color": "#101D36",
-  "description": "منصة متكاملة للمنح الدراسية والمسابقات العلمية والمستشار الأكاديمي الذكي"
+  "icons": [
+    {
+      "src": "./app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
