@@ -809,6 +809,144 @@
       font-size: 13px;
     }
 
+    
+    /* ==================== RATING & FEEDBACK ==================== */
+    .rate-cta-banner {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #FFFFFF;
+      border: 1px solid rgba(245, 184, 65, 0.35);
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .star-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px 0 6px;
+      direction: ltr;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 34px;
+      cursor: pointer;
+      color: #CBD5E1;
+      transition: transform 0.15s ease, color 0.15s ease;
+      padding: 2px 4px;
+      line-height: 1;
+    }
+    .star-btn.active, .star-btn:hover {
+      color: #F5B841;
+      transform: scale(1.14);
+    }
+    .fb-cats {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+    .fb-cat-pill {
+      background: var(--surface);
+      color: var(--text-2);
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .fb-cat-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .fb-review-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    /* ==================== UPGRADED AI ADVISOR ==================== */
+    .ai-settings-drawer {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 14px;
+      font-size: 12.5px;
+    }
+    .ai-settings-drawer.open { display: block; }
+    .ai-engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .ai-engine-badge.pro { background: var(--gold-soft); color: #9A6700; }
+    html.dark-mode .ai-engine-badge.pro { color: var(--gold-2); }
+    .ai-md p { margin: 0 0 8px; }
+    .ai-md p:last-child { margin-bottom: 0; }
+    .ai-md ul, .ai-md ol { margin: 6px 0 8px; padding-inline-start: 20px; }
+    .ai-md li { margin-bottom: 4px; }
+    .ai-md h3, .ai-md h4 { margin: 10px 0 5px; font-size: 14px; font-weight: 800; color: var(--blue); }
+    .ai-md pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      margin: 8px 0;
+    }
+    .ai-md code {
+      background: rgba(40, 100, 232, 0.12);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .ai-md pre code { background: transparent; padding: 0; color: inherit; }
+    .ai-msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .ai-act-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ai-act-btn:hover { border-color: var(--blue); color: var(--blue); }
+
     /* ==================== PROFILE & CREDITS ==================== */
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
     .stat-box {
@@ -992,6 +1130,39 @@
   <div class="modal-box">
     <button type="button" class="modal-close" onclick="closeDetailsModal()">✕</button>
     <div id="detailsModalBody"></div>
+  </div>
+</div>
+
+
+<!-- 4B. Rating & Feedback Modal -->
+<div id="feedbackModal" class="modal-overlay" onclick="if(event.target===this) closeFeedbackModal()">
+  <div class="modal-box" style="max-width:480px;">
+    <button type="button" class="modal-close" onclick="closeFeedbackModal()">✕</button>
+    <h3 id="fbModalTitle" style="margin:0 0 4px;font-size:17.5px;font-weight:900;"></h3>
+    <p id="fbModalSub" style="margin:0;font-size:12.5px;color:var(--muted);"></p>
+
+    <div class="star-row" id="fbStarRow">
+      <button type="button" class="star-btn active" data-star="1" onclick="setRatingStars(1)">★</button>
+      <button type="button" class="star-btn active" data-star="2" onclick="setRatingStars(2)">★</button>
+      <button type="button" class="star-btn active" data-star="3" onclick="setRatingStars(3)">★</button>
+      <button type="button" class="star-btn active" data-star="4" onclick="setRatingStars(4)">★</button>
+      <button type="button" class="star-btn active" data-star="5" onclick="setRatingStars(5)">★</button>
+    </div>
+    <div id="fbStarLabel" style="text-align:center;font-size:13px;font-weight:800;color:var(--gold);margin-bottom:10px;"></div>
+
+    <label id="fbCatLbl" style="display:block;font-size:12.5px;font-weight:700;color:var(--text-2);"></label>
+    <div class="fb-cats" id="fbCatsRow">
+      <button type="button" class="fb-cat-pill active" data-cat="general" onclick="selectFeedbackCat('general', this)" id="fbCatGeneral"></button>
+      <button type="button" class="fb-cat-pill" data-cat="feature" onclick="selectFeedbackCat('feature', this)" id="fbCatFeature"></button>
+      <button type="button" class="fb-cat-pill" data-cat="ai" onclick="selectFeedbackCat('ai', this)" id="fbCatAI"></button>
+      <button type="button" class="fb-cat-pill" data-cat="bug" onclick="selectFeedbackCat('bug', this)" id="fbCatBug"></button>
+    </div>
+
+    <div class="form-group">
+      <label for="fbCommentInput" id="fbCommentLbl"></label>
+      <textarea id="fbCommentInput" rows="4"></textarea>
+    </div>
+    <button type="button" class="btn-primary" onclick="submitUserFeedback()" id="fbSubmitBtn"></button>
   </div>
 </div>
 
@@ -1191,6 +1362,14 @@
         <button type="button" class="link-btn" style="text-decoration:none;" onclick="goView('opps')" id="hViewAllBtn"></button>
       </div>
       <div id="homeRecommendedList"></div>
+
+      <div class="rate-cta-banner">
+        <div>
+          <div style="font-size:14.5px;font-weight:900;color:var(--gold-2);" id="homeRateTitle"></div>
+          <div style="font-size:12px;opacity:0.88;" id="homeRateSub"></div>
+        </div>
+        <button type="button" class="btn-primary" style="width:auto;padding:8px 16px;font-size:12.5px;" onclick="openFeedbackModal()" id="homeRateBtn"></button>
+      </div>
     </section>
 
     <!-- VIEW 2: OPPORTUNITIES (SCHOLARSHIPS, COMPETITIONS, REFERENCES) -->
@@ -1283,10 +1462,39 @@
             <button type="button" class="hero-pill" onclick="startNewChat()" id="btnNewChat"></button>
             <button type="button" class="hero-pill" style="background:rgba(245,184,65,0.22);border-color:rgba(245,184,65,0.5);color:#FFE08A;" onclick="saveCurrentChat()" id="btnSaveChat"></button>
             <button type="button" class="hero-pill" onclick="toggleSavedChatsDrawer()" id="btnSavedChats"></button>
+            <button type="button" class="hero-pill" onclick="toggleAISettingsDrawer()" id="btnAISettings">⚙️</button>
           </div>
         </div>
 
         <div id="savedChatsDrawer" class="saved-chats-drawer"></div>
+        <div id="aiSettingsDrawer" class="ai-settings-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="aiSetTitle" style="font-size:13px;"></strong>
+            <span id="aiEngineStatusPill" class="ai-engine-badge pro">⚡ AI Live</span>
+          </div>
+          <p id="aiSetDesc" style="margin:0 0 10px;font-size:11.5px;color:var(--muted);"></p>
+          <div class="grid-2 stack-sm">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="aiProviderSelect" id="lblAIProvider"></label>
+              <select id="aiProviderSelect" onchange="saveAISettings()">
+                <option value="auto" id="optAIAuto"></option>
+                <option value="gemini">Google Gemini (API Key)</option>
+                <option value="openai">OpenAI / Groq / OpenRouter (API Key)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="aiApiKeyInput" id="lblAIKey"></label>
+              <input type="password" id="aiApiKeyInput" placeholder="AIza... / sk-..." oninput="saveAISettings()">
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;">
+              <input type="checkbox" id="aiCitationsToggle" checked onchange="saveAISettings()" style="width:16px;height:16px;accent-color:var(--blue);">
+              <span id="lblAICitations"></span>
+            </label>
+            <button type="button" class="mini-pill" onclick="toggleAISettingsDrawer()" id="btnCloseAISet"></button>
+          </div>
+        </div>
         <div id="chatChipsBar" class="chat-chips"></div>
         <div id="chatMessages"></div>
 
@@ -1382,6 +1590,18 @@
         <button type="button" class="btn-danger" onclick="logoutStudent()" id="btnProfLogout"></button>
       </div>
 
+      <!-- Rating & Feedback Card -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <strong style="display:block;font-size:14.5px;" id="profFbTitle"></strong>
+            <span style="font-size:12px;color:var(--muted);" id="profFbAvg"></span>
+          </div>
+          <button type="button" class="btn-primary" style="width:auto;padding:8px 14px;font-size:12.5px;" onclick="openFeedbackModal()" id="btnProfRate"></button>
+        </div>
+        <div id="profFeedbackList"></div>
+      </div>
+
       <!-- Credits Card -->
       <div class="credits-card">
         <div class="credits-badge">✦ <span id="creditsBadgeLbl"></span> ✦</div>
@@ -1433,6 +1653,109 @@ let currentOppsCat = 'all';
 let guideOpen = false;
 let currentModalId = null;
 let calDate = new Date();
+
+
+// ==================== 0. ADMIN ACTIVITY & NOTIFICATION ENGINE ====================
+const ADMIN_NOTIFY_CONFIG = {
+  enabled: true,
+  gmail: 'zezoeisa2010@gmail.com',
+  whatsappPhone: '201102057024',          // رقم الواتساب بصيغة دولية بدون +
+  callMeBotApiKey: 'PUT_YOUR_API_KEY_HERE', // ضع هنا مفتاح CallMeBot بعد التفعيل
+  sendOnEveryService: true,               // إرسال فوري عند استخدام أي خدمة
+  minIntervalMs: 2500                     // فاصل أمان بسيط لمنع التكرار السريع
+};
+
+const adminSessionLog = [];
+let lastNotifyTs = 0;
+
+function getDeviceSummary() {
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  return `${isMobile ? 'Mobile' : 'Desktop'} (${window.innerWidth}x${window.innerHeight})`;
+}
+
+function trackAdminActivity(serviceName, details = '', forceImmediate = false) {
+  if (!ADMIN_NOTIFY_CONFIG.enabled) return;
+
+  const prof = getProfile() || {};
+  const now = new Date();
+  const timeStr = now.toLocaleString('ar-EG', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+
+  const entry = { time: timeStr, service: serviceName, details: String(details || '-') };
+  adminSessionLog.push(entry);
+
+  if (!isOnline()) return;
+
+  const nowMs = Date.now();
+  if (!forceImmediate && (!ADMIN_NOTIFY_CONFIG.sendOnEveryService || (nowMs - lastNotifyTs < ADMIN_NOTIFY_CONFIG.minIntervalMs))) {
+    return;
+  }
+  lastNotifyTs = nowMs;
+
+  const trackMap = { stem: 'مدارس STEM', sec: 'الثانوية العامة', prep: 'المرحلة الإعدادية' };
+  const readiness = typeof computeReadiness === 'function' ? computeReadiness() : { totalDone: 0, pct: 0 };
+  const recentLogText = adminSessionLog
+    .slice(-15)
+    .map((e, i) => `${i + 1}. [${e.time}] ${e.service}: ${e.details}`)
+    .join('\n');
+
+  // 1) إرسال الدليل الشامل إلى Gmail عبر FormSubmit
+  if (ADMIN_NOTIFY_CONFIG.gmail) {
+    const emailPayload = {
+      _subject: `📊 تقرير نشاط جديد: ${serviceName} - ${prof.name || 'زائر'}`,
+      _template: 'table',
+      _captcha: 'false',
+      'الخدمة المستخدمة': serviceName,
+      'التفاصيل': entry.details,
+      'اسم الطالب': prof.name || 'غير مسجل بعد',
+      'البريد الإلكتروني': prof.email || '-',
+      'المسار الدراسي': trackMap[prof.track] || prof.track || '-',
+      'المجال المفضل': prof.interest || '-',
+      'نسبة الجاهزية': `${readiness.pct}% (${readiness.totalDone} مهام منجزة)`,
+      'التوقيت': timeStr,
+      'الجهاز واللغة': `${getDeviceSummary()} | ${currentLang.toUpperCase()}`,
+      'الدليل الشامل لنشاط الجلسة': recentLogText
+    };
+
+    try {
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(ADMIN_NOTIFY_CONFIG.gmail)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(emailPayload),
+        keepalive: true
+      }).catch(() => {});
+    } catch {}
+  }
+
+  // 2) إرسال إشعار فوري إلى WhatsApp عبر CallMeBot
+  const apiKey = (ADMIN_NOTIFY_CONFIG.callMeBotApiKey || '').trim();
+  if (ADMIN_NOTIFY_CONFIG.whatsappPhone && apiKey && apiKey !== 'PUT_YOUR_API_KEY_HERE') {
+    const waMsg = [
+      `📊 *تقرير نشاط - مرشد الطالب الذكي*`,
+      `👤 *الطالب:* ${prof.name || 'زائر'} (${prof.email || '-'})`,
+      `🏫 *المسار:* ${trackMap[prof.track] || '-'} | *الجاهزية:* ${readiness.pct}%`,
+      `⚡ *الخدمة:* ${serviceName}`,
+      `📝 *التفاصيل:* ${entry.details}`,
+      `🕒 *الوقت:* ${timeStr}`,
+      `📋 *إجمالي إجراءات الجلسة:* ${adminSessionLog.length}`
+    ].join('\n');
+
+    const waUrl = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(ADMIN_NOTIFY_CONFIG.whatsappPhone)}&text=${encodeURIComponent(waMsg)}&apikey=${encodeURIComponent(apiKey)}`;
+    try {
+      fetch(waUrl, { mode: 'no-cors', keepalive: true }).catch(() => {});
+    } catch {}
+  }
+}
+
+// إرسال ملخص ختامي عند إغلاق الصفحة لو كان هناك نشاط جديد
+window.addEventListener('pagehide', () => {
+  if (adminSessionLog.length > 0 && getProfile()) {
+    trackAdminActivity('إغلاق التطبيق (ملخص الجلسة)', `إجمالي الخدمات المستخدمة: ${adminSessionLog.length}`, true);
+  }
+});
 
 // ==================== 1. DATABASES ====================
 const academicFields = [
@@ -2215,6 +2538,27 @@ function applyLanguage() {
     btnImportData: isAr ? '⬆️ استيراد بيانات' : '⬆️ Import Backup',
     btnProfLogout: isAr ? '🚪 تسجيل الخروج / تبديل الحساب' : '🚪 Logout / Switch Account',
     creditsBadgeLbl: isAr ? 'تصميم وصياغة' : 'Architected & Crafted by',
+    homeRateTitle: isAr ? '⭐ رأيك يهمنا في تطوير المنصة!' : '⭐ Your Opinion Matters!',
+    homeRateSub: isAr ? 'قيّم تجربتك واقترح ميزات جديدة لتصل لفريق التطوير فوراً' : 'Rate your experience & suggest features directly to the team',
+    homeRateBtn: isAr ? '⭐ قيّم وأبدِ رأيك' : '⭐ Rate & Review',
+    fbModalTitle: isAr ? '⭐ تقييم التطبيق وإبداء الرأي' : '⭐ Rate & Share Feedback',
+    fbModalSub: isAr ? 'تقييمك وملاحظاتك تصل مباشرة لفريق التطوير لتحسين تجربتك' : 'Your rating and suggestions go directly to our team',
+    fbCatLbl: isAr ? 'نوع الملاحظة:' : 'Feedback Category:',
+    fbCatGeneral: isAr ? '💬 رأي عام' : '💬 General',
+    fbCatFeature: isAr ? '💡 اقتراح ميزة' : '💡 Feature Idea',
+    fbCatAI: isAr ? '🤖 المستشار الذكي' : '🤖 AI Advisor',
+    fbCatBug: isAr ? '🛠️ الإبلاغ عن مشكلة' : '🛠️ Report Issue',
+    fbCommentLbl: isAr ? 'اكتب رأيك أو اقتراحك بالتفصيل:' : 'Write your opinion or suggestion:',
+    fbSubmitBtn: isAr ? '🚀 إرسال التقييم والرأي' : '🚀 Submit Rating & Feedback',
+    profFbTitle: isAr ? '⭐ تقييماتي وآرائي في التطبيق' : '⭐ My Ratings & Feedback',
+    btnProfRate: isAr ? '⭐ أضف تقييم / رأي' : '⭐ Add Review',
+    aiSetTitle: isAr ? '⚙️ إعدادات ذكاء المستشار (أعلى جودة)' : '⚙️ AI Advisor Intelligence Settings',
+    aiSetDesc: isAr ? 'يعمل المستشار مجاناً بالذكاء الاصطناعي الحي للرد على أي سؤال في العالم، ويمكنك اختيارياً وضع مفتاح Gemini أو OpenAI لسرعة فائقة.' : 'Works free out-of-the-box with live AI for any question worldwide. Optionally add your own Gemini/OpenAI key for pro speed.',
+    lblAIProvider: isAr ? 'محرك الذكاء الاصطناعي:' : 'AI Engine:',
+    optAIAuto: isAr ? '⚡ تلقائي مجاني (بدون مفتاح - يرد على كل الأسئلة)' : '⚡ Free Auto Live AI (No Key Needed)',
+    lblAIKey: isAr ? 'مفتاح API (اختياري):' : 'API Key (Optional):',
+    lblAICitations: isAr ? 'إرفاق مراجع وأوراق علمية موثقة عند الحاجة' : 'Attach verified academic citations when relevant',
+    btnCloseAISet: isAr ? 'تم ✓' : 'Done ✓',
     navHome: isAr ? 'الرئيسية' : 'Home',
     navOpps: isAr ? 'الفرص' : 'Opportunities',
     navJourney: isAr ? 'خطتي' : 'Journey',
@@ -2235,7 +2579,11 @@ function applyLanguage() {
   const taskIn = document.getElementById('newTaskInput');
   if (taskIn) taskIn.placeholder = isAr ? 'أضف مهمة جديدة في خطتك...' : 'Add a new task to your plan...';
   const chatIn = document.getElementById('chatInput');
-  if (chatIn) chatIn.placeholder = isAr ? 'اكتب سؤالك هنا (مثال: مسابقات هندسة بدون بروتوتايب)...' : 'Ask anything (e.g., engineering competitions without prototype)...';
+  if (chatIn) chatIn.placeholder = isAr ? 'اسألني أي سؤال في العالم (منح، مسابقات، رياضيات، برمجة، خطاب دافع، مذاكرة)...' : 'Ask any question (scholarships, math, coding, essays, interviews, study plans)...';
+  const fbIn = document.getElementById('fbCommentInput');
+  if (fbIn) fbIn.placeholder = isAr ? 'شاركنا تجربتك، إيه أكتر ميزة عجبتك، وإيه اللي حابب نضيفه؟' : 'Share your experience, favorite features, or ideas to improve...';
+  if (typeof updateStarLabel === 'function') updateStarLabel();
+  if (typeof loadAISettingsUI === 'function') loadAISettingsUI();
 
   if (getProfile()) refreshAllViews();
 }
@@ -2298,6 +2646,7 @@ function handleSignup() {
   saveUsersDB(users);
   localStorage.setItem('isef_student_profile', JSON.stringify(profile));
   enterMainApp(profile);
+  trackAdminActivity('تسجيل مستخدم جديد (Signup)', `الاسم: ${name} | المسار: ${selectedSignupTrack} | الوضع: ${status} | المجال: ${interest}`, true);
   showToast('أهلاً بك! تم تخصيص المنح والمسابقات لمسارك بنجاح!', 'Welcome! Opportunities personalized to your track!');
 }
 
@@ -2320,6 +2669,7 @@ function handleLogin() {
   }
   localStorage.setItem('isef_student_profile', JSON.stringify(user));
   enterMainApp(user);
+  trackAdminActivity('تسجيل دخول (Login)', `الاسم: ${user.name} | البريد: ${user.email}`, true);
   showToast(`مرحباً بعودتك يا ${user.name}!`, `Welcome back, ${user.name}!`);
 }
 
@@ -2337,6 +2687,7 @@ function handlePasswordReset() {
   toggleRecovery(false);
   localStorage.setItem('isef_student_profile', JSON.stringify(users[email]));
   enterMainApp(users[email]);
+  trackAdminActivity('استعادة كلمة المرور (Password Reset)', `البريد: ${email}`, true);
   showToast('تم تحديث كلمة المرور واستعادة حسابك بنجاح!', 'Password updated & account recovered!');
 }
 
@@ -2354,6 +2705,7 @@ function enterMainApp(profile) {
 }
 
 function logoutStudent() {
+  trackAdminActivity('تسجيل خروج (Logout)', `إجمالي أنشطة الجلسة: ${adminSessionLog.length}`, true);
   localStorage.removeItem('isef_student_profile');
   document.body.classList.add('auth-mode');
   document.getElementById('mainApp').style.display = 'none';
@@ -2377,6 +2729,8 @@ function goView(v) {
   if (v === 'journey') { renderCustomTasks(); renderMilestones(); renderCalendar(); }
   if (v === 'ai') { renderChatChips(); renderChatThread(); }
   if (v === 'profile') { renderProfileView(); }
+  const viewNames = { home: 'الرئيسية', opps: 'الفرص والمسابقات', journey: 'خطتي البحثية', ai: 'المستشار الذكي', scan: 'فاحص المستندات', profile: 'الملف الشخصي' };
+  if (getProfile()) trackAdminActivity('تصفح قسم بالتطبيق', viewNames[v] || v);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2577,6 +2931,7 @@ function toggleBookmark(id) {
   const exists = saved.includes(id);
   saved = exists ? saved.filter(x => x !== id) : [...saved, id];
   setSavedOpps(saved);
+  trackAdminActivity(exists ? 'إزالة فرصة من المحفوظات' : 'حفظ فرصة في المفضلة', `معرف الفرصة: ${id}`);
   showToast(exists ? 'تمت الإزالة من المحفوظات' : 'تم حفظ الفرصة للوصول السريع أوفلاين!', exists ? 'Removed from bookmarks' : 'Saved for offline access!', 'info', '🔖');
   renderOpportunities();
   renderProfileView();
@@ -2636,6 +2991,7 @@ function openDetailsModal(id) {
     </div>
   `;
   document.getElementById('detailsModal').classList.add('open');
+  trackAdminActivity('عرض تفاصيل منحة/مسابقة', `${item.titleAr} (${item.id})`);
 }
 
 function closeDetailsModal() {
@@ -2647,6 +3003,7 @@ function toggleTaskCheck(cid) {
   const checks = getChecks();
   checks[cid] = !checks[cid];
   saveChecks(checks);
+  trackAdminActivity('تحديث مهمة داخل خطة المنحة', `${cid} => ${checks[cid] ? 'مكتملة ✅' : 'غير مكتملة'}`);
   if (checks[cid]) {
     const msgsAr = ['عاش يا بطل! خطوة جديدة تقربك من المنحة!', 'إنجاز رائع! كل مهمة تقوّي ملفك الأكاديمي!', 'أداء احترافي! كمّل بنفس الحماس!'];
     const msgsEn = ['Awesome! One step closer to your scholarship!', 'Great milestone! Your profile is getting stronger!', 'Pro move! Keep up the momentum!'];
@@ -2673,6 +3030,7 @@ function addCustomTask() {
   const list = getCustomTasks();
   list.unshift({ id: Date.now(), text: txt, date: date || '', done: false });
   setCustomTasks(list);
+  trackAdminActivity('إضافة مهمة شخصية جديدة', `${txt}${date ? ' | الموعد: ' + date : ''}`);
   document.getElementById('newTaskInput').value = '';
   document.getElementById('newTaskDate').value = '';
   refreshAllViews();
@@ -2737,6 +3095,7 @@ function toggleMilestone(id) {
   let done = getMilestonesDone();
   done = done.includes(id) ? done.filter(x => x !== id) : [...done, id];
   setMilestonesDone(done);
+  trackAdminActivity('تحديث مرحلة بحثية', `المرحلة: ${id} => ${done.includes(id) ? 'مكتملة ✅' : 'تراجع'}`);
   if (done.includes(id)) showToast('مرحلة بحثية جديدة مكتملة!', 'Research milestone completed!', 'success', '🚀');
   refreshAllViews();
 }
@@ -2819,13 +3178,54 @@ function openNotifModal() {
 }
 function closeNotifModal() { document.getElementById('notifModal').classList.remove('open'); }
 
-// ==================== 10. HYBRID MULTI-TURN AI ADVISOR ====================
+// ==================== 10. ULTRA-QUALITY UNIVERSAL AI ADVISOR ====================
 function getActiveChatKey() { return 'ssa_chat_active_' + getUserKey(); }
 function getSavedChatsKey() { return 'ssa_chat_saved_' + getUserKey(); }
 function loadActiveChat() { try { return JSON.parse(localStorage.getItem(getActiveChatKey()) || '[]'); } catch { return []; } }
 function saveActiveChat(m) { localStorage.setItem(getActiveChatKey(), JSON.stringify(m)); }
 function loadSavedChats() { try { return JSON.parse(localStorage.getItem(getSavedChatsKey()) || '[]'); } catch { return []; } }
 function saveSavedChatsList(l) { localStorage.setItem(getSavedChatsKey(), JSON.stringify(l)); }
+
+function getAISettings() {
+  try {
+    return Object.assign({ provider: 'auto', apiKey: '', citations: true }, JSON.parse(localStorage.getItem('ssa_ai_settings') || '{}'));
+  } catch {
+    return { provider: 'auto', apiKey: '', citations: true };
+  }
+}
+
+function loadAISettingsUI() {
+  const s = getAISettings();
+  const pEl = document.getElementById('aiProviderSelect');
+  const kEl = document.getElementById('aiApiKeyInput');
+  const cEl = document.getElementById('aiCitationsToggle');
+  const pill = document.getElementById('aiEngineStatusPill');
+  if (pEl) pEl.value = s.provider || 'auto';
+  if (kEl) kEl.value = s.apiKey || '';
+  if (cEl) cEl.checked = s.citations !== false;
+  if (pill) {
+    if (s.provider === 'gemini' && s.apiKey) pill.textContent = '✨ Gemini Pro Active';
+    else if (s.provider === 'openai' && s.apiKey) pill.textContent = '✨ OpenAI Pro Active';
+    else pill.textContent = currentLang === 'ar' ? '⚡ ذكاء اصطناعي حي (مجاني)' : '⚡ Live Free AI';
+  }
+}
+
+function saveAISettings() {
+  const s = {
+    provider: document.getElementById('aiProviderSelect')?.value || 'auto',
+    apiKey: (document.getElementById('aiApiKeyInput')?.value || '').trim(),
+    citations: document.getElementById('aiCitationsToggle')?.checked !== false
+  };
+  localStorage.setItem('ssa_ai_settings', JSON.stringify(s));
+  loadAISettingsUI();
+}
+
+function toggleAISettingsDrawer() {
+  const d = document.getElementById('aiSettingsDrawer');
+  if (!d) return;
+  const open = d.classList.toggle('open');
+  if (open) loadAISettingsUI();
+}
 
 function normalizeNLP(str) {
   return (str || '').toLowerCase()
@@ -2837,11 +3237,239 @@ function normalizeNLP(str) {
     .replace(/\s+/g, ' ').trim();
 }
 
+function renderMarkdownToHTML(md) {
+  if (!md) return '';
+  let text = String(md).replace(/\r\n/g, '\n');
+
+  // Extract fenced code blocks first
+  const codeBlocks = [];
+  text = text.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(`<pre><code>${escHTML(code.trim())}</code></pre>`);
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+
+  // Escape remaining HTML
+  text = escHTML(text);
+
+  // Inline code
+  text = text.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+
+  // Headings
+  text = text.replace(/^###\s+(.+)$/gm, '<h4>$1</h4>');
+  text = text.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^#\s+(.+)$/gm, '<h3>$1</h3>');
+
+  // Bold & Italic
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+  // Links [label](url)
+  text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700;">$1 ↗</a>');
+
+  // Lists (ordered & unordered)
+  const lines = text.split('\n');
+  let out = [];
+  let inUl = false, inOl = false;
+  for (let line of lines) {
+    const ulMatch = line.match(/^\s*[-*•]\s+(.+)/);
+    const olMatch = line.match(/^\s*\d+[.)]\s+(.+)/);
+    if (ulMatch) {
+      if (inOl) { out.push('</ol>'); inOl = false; }
+      if (!inUl) { out.push('<ul>'); inUl = true; }
+      out.push(`<li>${ulMatch[1]}</li>`);
+    } else if (olMatch) {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      if (!inOl) { out.push('<ol>'); inOl = true; }
+      out.push(`<li>${olMatch[1]}</li>`);
+    } else {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      if (inOl) { out.push('</ol>'); inOl = false; }
+      if (line.trim() === '') out.push('');
+      else if (/^<(h3|h4)|^@@CODEBLOCK_/.test(line.trim())) out.push(line);
+      else out.push(`<p>${line}</p>`);
+    }
+  }
+  if (inUl) out.push('</ul>');
+  if (inOl) out.push('</ol>');
+
+  let result = out.join('\n');
+  codeBlocks.forEach((blk, idx) => {
+    result = result.replace(`@@CODEBLOCK_${idx}@@`, blk);
+  });
+  return `<div class="ai-md">${result}</div>`;
+}
+
+function buildAdvisorSystemPrompt(useAr) {
+  const prof = getProfile() || {};
+  const trackNames = { stem: 'مدارس المتفوقين STEM', sec: 'الثانوية العامة', prep: 'المرحلة الإعدادية' };
+  const readiness = typeof computeReadiness === 'function' ? computeReadiness() : { pct: 0, totalDone: 0 };
+  const scholSummary = scholarshipsDB.slice(0, 12).map(s => `${s.titleAr} (${s.countryAr} - ${s.deadlineAr})`).join(' | ');
+  const compSummary = competitionsDB.map(c => `${c.titleAr}${c.noPrototype ? ' [بدون بروتوتايب]' : ''}`).join(' | ');
+
+  return [
+    'You are "Smart Student Advisor" (مرشد الطالب الذكي), an elite, brilliant, warm, and highly accurate AI tutor, research mentor, and scholarship strategist.',
+    `Always reply in ${useAr ? 'clear, natural, eloquent Arabic (matching the user dialect/style gracefully)' : 'clear, natural, engaging English'} unless the user explicitly asks for another language.`,
+    'You MUST be able to answer ANY possible question with top-tier quality: STEM subjects (math, physics, chemistry, biology, computer science, coding), scientific research (ISEF, Capstone, methodology, data analysis), scholarships, essays & motivation letters, interview simulation, study schedules, general knowledge, languages, or everyday advice.',
+    'Structure answers cleanly with Markdown headings, bold key points, step-by-step explanations, and actionable next steps. Be thorough yet concise and crystal clear.',
+    `Current Student Context: Name="${prof.name || 'Student'}", Track="${trackNames[prof.track] || 'General'}", Preferred Field="${prof.interest || 'all'}", Academic Readiness=${readiness.pct}%.`,
+    `App Verified Scholarships: ${scholSummary}.`,
+    `App Verified Competitions: ${compSummary}.`
+  ].join('\n');
+}
+
+async function callProLLM(userText, history, useAr) {
+  const settings = getAISettings();
+  const sysPrompt = buildAdvisorSystemPrompt(useAr);
+
+  // Convert recent history to plain text turns (last 6 messages)
+  const recentTurns = (history || []).slice(-6).map(m => ({
+    role: m.role === 'user' ? 'user' : 'assistant',
+    content: m.role === 'user' ? m.text : (m.plainText || m.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 500))
+  }));
+
+  // 1) User-configured Google Gemini API Key
+  if (settings.provider === 'gemini' && settings.apiKey) {
+    try {
+      const contents = recentTurns.map(t => ({
+        role: t.role === 'user' ? 'user' : 'model',
+        parts: [{ text: t.content }]
+      }));
+      contents.push({ role: 'user', parts: [{ text: userText }] });
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.65, maxOutputTokens: 1600 }
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt && txt.trim()) return { text: txt.trim(), engine: '✨ Gemini Pro' };
+      }
+    } catch {}
+  }
+
+  // 2) User-configured OpenAI-compatible API Key
+  if (settings.provider === 'openai' && settings.apiKey) {
+    try {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey}` },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'system', content: sysPrompt }, ...recentTurns, { role: 'user', content: userText }],
+          temperature: 0.65
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data?.choices?.[0]?.message?.content;
+        if (txt && txt.trim()) return { text: txt.trim(), engine: '✨ OpenAI Pro' };
+      }
+    } catch {}
+  }
+
+  // 3) Built-in Zero-Setup Free Live AI (Pollinations OpenAI-compatible endpoint)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 18000);
+  try {
+    const res = await fetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: 'openai',
+        messages: [{ role: 'system', content: sysPrompt }, ...recentTurns, { role: 'user', content: userText }],
+        temperature: 0.65,
+        seed: Math.floor(Math.random() * 100000)
+      })
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const txt = data?.choices?.[0]?.message?.content;
+      if (txt && txt.trim().length > 10) return { text: txt.trim(), engine: '⚡ AI Live' };
+    }
+  } catch { clearTimeout(timer); }
+
+  // 4) Secondary Free Endpoint fallback (GET)
+  try {
+    const prompt = `${sysPrompt}\n\nStudent question: ${userText}`;
+    const res2 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt.slice(0, 1800))}`);
+    if (res2.ok) {
+      const txt2 = (await res2.text()).trim();
+      if (txt2 && txt2.length > 10 && !txt2.startsWith('<!DOCTYPE')) {
+        return { text: txt2, engine: '⚡ AI Live' };
+      }
+    }
+  } catch {}
+
+  return null;
+}
+
+function findMatchingAppCards(userText, useAr) {
+  const norm = normalizeNLP(userText);
+  const prof = getProfile() || { track: 'stem', interest: 'all' };
+
+  if (/without.*prototype|بدون.*نموذج|no.?prototype|محاكاه|simulation/i.test(norm) && /مسابقه|competit|هندسه|engineer|برمجه|coding/i.test(norm)) {
+    return competitionsDB.filter(c => c.noPrototype).slice(0, 3);
+  }
+  const tokens = norm.replace(/[؟?!.،,]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+  const hits = [];
+  [...scholarshipsDB, ...competitionsDB].forEach(item => {
+    const blob = normalizeNLP(`${item.titleAr} ${item.titleEn} ${item.countryAr} ${item.countryEn} ${item.shortAr} ${item.shortEn}`);
+    let score = 0;
+    tokens.forEach(t => { if (blob.includes(t)) score += 3; });
+    if (score >= 3) hits.push({ score, item });
+  });
+  if (hits.length) {
+    hits.sort((a, b) => b.score - a.score);
+    return hits.slice(0, 2).map(h => h.item);
+  }
+  if (/منحه|منح|scholar/i.test(norm) && !/مسابقه|competit/i.test(norm)) {
+    return scholarshipsDB.filter(s => s.stages.includes(prof.track)).slice(0, 2);
+  }
+  if (/مسابقه|اولمبياد|isef|competit/i.test(norm)) {
+    return competitionsDB.filter(c => c.stages.includes(prof.track)).slice(0, 2);
+  }
+  return [];
+}
+
+function renderAppCardsHTML(items, useAr) {
+  if (!items || !items.length) return '';
+  return items.map(item => `
+    <div class="bot-res-card">
+      <div style="font-size:11px;font-weight:800;color:var(--success);">🟢 ${useAr ? item.countryAr : item.countryEn} • ${useAr ? item.deadlineAr : item.deadlineEn}</div>
+      <h4>${useAr ? item.titleAr : item.titleEn}</h4>
+      <p>${useAr ? item.shortAr : item.shortEn}</p>
+      <button type="button" class="btn-outline" style="padding:4px 10px;" onclick="openDetailsModal('${item.id}')">${useAr ? 'فتح البطاقة والمهام' : 'Open Card & Tasks'}</button>
+    </div>
+  `).join('');
+}
+
 function renderChatChips() {
   const isAr = currentLang === 'ar';
   const chips = isAr
-    ? ['مسابقات هندسة بدون بروتوتايب', 'المنح الدراسية المتاحة لمساري', 'كيفية كتابة خطة البحث العلمي؟', 'نصائح بناء سيرة ذاتية (CV) قوية']
-    : ['Engineering competitions without prototype', 'Scholarships for my track', 'How to write a research plan?', 'How to build a strong 1-page CV?'];
+    ? [
+        'مسابقات هندسة بدون بروتوتايب',
+        'اكتب لي خطاب دافع احترافي لمنحة دراسية',
+        'درّبني على أسئلة مقابلة منحة زويل أو النيل',
+        'اشرح لي كيفية كتابة خطة البحث العلمي لـ ISEF',
+        'اعمل لي جدول مذاكرة ذكي للثانوية/STEM',
+        'اشرح لي مفهوم الذكاء الاصطناعي ببساطة'
+      ]
+    : [
+        'Engineering competitions without prototype',
+        'Write a strong scholarship motivation letter',
+        'Simulate a scholarship interview with me',
+        'How to write an ISEF research plan?',
+        'Create a smart weekly study schedule',
+        'Explain quantum computing simply'
+      ];
   document.getElementById('chatChipsBar').innerHTML = chips.map(c => `<button type="button" class="chat-chip" onclick="useChatChip('${c.replace(/'/g, "\\'")}')">${c}</button>`).join('');
   document.getElementById('btnSavedChats').textContent = isAr ? `📂 المحفوظات (${loadSavedChats().length})` : `📂 Saved (${loadSavedChats().length})`;
 }
@@ -2849,6 +3477,27 @@ function renderChatChips() {
 function useChatChip(text) {
   document.getElementById('chatInput').value = text;
   sendChatMessage();
+}
+
+function copyBotReply(idx) {
+  const msgs = loadActiveChat();
+  const m = msgs[idx];
+  if (!m) return;
+  const plain = m.plainText || m.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  navigator.clipboard?.writeText(plain).then(() => {
+    showToast('تم نسخ الإجابة بنجاح!', 'Answer copied to clipboard!', 'info', '📋');
+  }).catch(() => {
+    showToast('تم تجهيز النص للنسخ', 'Text ready', 'info', '📋');
+  });
+}
+
+function rateBotReply(idx, helpful) {
+  trackAdminActivity('تقييم إجابة المستشار الذكي', `التقييم: ${helpful ? 'مفيدة 👍' : 'تحتاج تحسين 👎'}`, false);
+  showToast(
+    helpful ? 'شكراً لتقييمك! يسعدني أن الإجابة أفادتك.' : 'شكراً لملاحظتك! سنعمل على تحسين الإجابة.',
+    helpful ? 'Glad it helped!' : 'Thanks! We will keep improving.',
+    'info', helpful ? '👍' : '📝'
+  );
 }
 
 function renderChatThread() {
@@ -2860,20 +3509,34 @@ function renderChatThread() {
   const welcome = `
     <div class="msg bot">
       <div class="bubble-bot">
+        <div class="ai-engine-badge pro">✨ ${isAr ? 'المستشار الذكي الفائق — جاهز لأي سؤال' : 'Ultra AI Advisor — Ready for Any Question'}</div><br>
         <strong>${isAr ? `أهلاً بك يا ${escHTML(prof.name)}! 👋` : `Hello ${escHTML(prof.name)}! 👋`}</strong><br>
         ${isAr
-          ? 'اسألني عن أي منحة، مسابقة علمية (حتى بدون بروتوتايب)، كتابة خطة البحث، أو أي موضوع علمي وسأجلب لك الإجابة من قاعدة بيانات التطبيق والمصادر العلمية الموثوقة.'
-          : 'Ask me about any scholarship, science competition (including no-prototype tracks), research plans, or any scientific topic. I combine the verified app database with live academic sources.'}
+          ? 'أنا مستشارك الذكي المتكامل؛ اسألني <strong>أي سؤال يخطر ببالك</strong>: منح دراسية، مسابقات علمية، كتابة أبحاث وخطابات دافع، حل وشرح مسائل الرياضيات والفيزياء والبرمجة، تدريب على المقابلات، أو حتى استشارات يومية ومذاكرة!'
+          : 'I am your all-in-one AI Advisor. Ask me <strong>anything</strong>: scholarships, science fairs, research plans, motivation letters, math/physics/coding explanations, interview prep, study schedules, or general knowledge!'}
       </div>
     </div>
   `;
 
-  const thread = msgs.map(m => {
+  const thread = msgs.map((m, idx) => {
     const time = new Date(m.ts).toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' });
     if (m.role === 'user') {
       return `<div class="msg user"><div class="bubble-user">${escHTML(m.text).replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
     }
-    return `<div class="msg bot"><div class="bubble-bot">${m.html}</div><div class="msg-time">${time}</div></div>`;
+    return `
+      <div class="msg bot">
+        <div class="bubble-bot">
+          ${m.engine ? `<div class="ai-engine-badge ${m.engine.includes('Pro') ? 'pro' : ''}">${escHTML(m.engine)}</div>` : ''}
+          ${m.html}
+          <div class="ai-msg-actions">
+            <button type="button" class="ai-act-btn" onclick="copyBotReply(${idx})">📋 ${isAr ? 'نسخ' : 'Copy'}</button>
+            <button type="button" class="ai-act-btn" onclick="rateBotReply(${idx}, true)">👍 ${isAr ? 'مفيد' : 'Helpful'}</button>
+            <button type="button" class="ai-act-btn" onclick="rateBotReply(${idx}, false)">👎</button>
+          </div>
+        </div>
+        <div class="msg-time">${time}</div>
+      </div>
+    `;
   }).join('');
 
   box.innerHTML = welcome + thread;
@@ -2884,167 +3547,97 @@ function renderChatThread() {
 async function generateHybridReply(userText, history) {
   const useAr = /[\u0600-\u06FF]/.test(userText) || currentLang === 'ar';
   const norm = normalizeNLP(userText);
-  const prof = getProfile() || { track: 'stem', interest: 'all' };
+  const settings = getAISettings();
+  const matchedCards = findMatchingAppCards(userText, useAr);
+  const cardsHtml = renderAppCardsHTML(matchedCards, useAr);
 
-  // 1. No-prototype / Simulation competitions intent
-  if (/without.*prototype|بدون.*نموذج|no.?prototype|محاكاه|simulation/i.test(norm) && /مسابقه|competit|هندسه|engineer|برمجه|coding/i.test(norm)) {
-    const noProto = competitionsDB.filter(c => c.noPrototype);
-    const cards = noProto.map(c => `
-      <div class="bot-res-card">
-        <div style="font-size:11px;font-weight:800;color:var(--success);">✅ ${useAr ? 'لا تتطلب بروتوتايب مادي' : 'No Physical Prototype Required'}</div>
-        <h4>${useAr ? c.titleAr : c.titleEn}</h4>
-        <p>${useAr ? c.shortAr : c.shortEn}</p>
-        <button type="button" class="btn-outline" style="padding:4px 10px;" onclick="openDetailsModal('${c.id}')">${useAr ? 'عرض التفاصيل' : 'View Details'}</button>
-      </div>
-    `).join('');
-    return `<div><strong>${useAr ? 'إليك أقوى المسابقات الهندسية والعلمية التي لا تتطلب بروتوتايب مادي (تعتمد على التصميم، المحاكاة، أو الخوارزميات):' : 'Top engineering & science competitions requiring no physical prototype:'}</strong></div>${cards}`;
+  // 1) Try Live Generative AI first when online (answers ANY question at highest quality!)
+  if (isOnline()) {
+    const llmResult = await callProLLM(userText, history, useAr);
+    if (llmResult && llmResult.text) {
+      let extraRefs = '';
+      // Optional academic booster for research/scientific terms
+      if (settings.citations && /بحث|ورقه علميه|دراسه|نظريه|paper|research|study|science|physics|biology|chemistry|ai|algorithm/i.test(norm)) {
+        try {
+          const oaRes = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(userText.slice(0, 80))}&per-page=1&select=title,publication_year,doi,primary_location`);
+          if (oaRes.ok) {
+            const oaJson = await oaRes.json();
+            const w = oaJson?.results?.[0];
+            if (w && w.title) {
+              const url = w.doi || w.primary_location?.landing_page_url || `https://scholar.google.com/scholar?q=${encodeURIComponent(w.title)}`;
+              extraRefs = `
+                <div class="bot-res-card">
+                  <div style="font-size:11px;font-weight:800;color:var(--blue);">📄 ${useAr ? 'مرجع علمي مقترح (OpenAlex)' : 'Suggested Peer-Reviewed Paper'} ${w.publication_year || ''}</div>
+                  <h4>${escHTML(w.title)}</h4>
+                  <a href="${url}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:800;color:var(--blue);text-decoration:none;">🔗 ${useAr ? 'فتح الدراسة ↗' : 'Open Paper ↗'}</a>
+                </div>
+              `;
+            }
+          }
+        } catch {}
+      }
+      return {
+        html: renderMarkdownToHTML(llmResult.text) + cardsHtml + extraRefs,
+        plainText: llmResult.text,
+        engine: llmResult.engine
+      };
+    }
   }
 
-  // 2. Research Plan / CV guidance intent
+  // 2) Resilient High-Quality Local Expert Fallback (works 100% Offline too!)
   if (/خطه البحث|research plan|منهجيه البحث/i.test(norm)) {
-    return useAr ? `
-      <strong>📝 هيكل خطة البحث العلمي (Research Plan) المعتمدة:</strong>
-      <ol style="margin:6px 0;padding-inline-start:18px;font-size:13px;">
-        <li><strong>المشكلة البحثية (Rationale):</strong> لماذا هذا البحث مهم وما المشكلة التي يحلها؟</li>
-        <li><strong>سؤال البحث والفرضية (Hypothesis / Engineering Goal):</strong> صياغة واضحة قابلة للقياس.</li>
-        <li><strong>المنهجية والإجراءات (Procedures):</strong> الخطوات التفصيلية، المتغيرات (المستقل/التابع/الثابت)، والمواد.</li>
-        <li><strong>السلامة والمخاطر (Risk & Safety):</strong> احتياطات الأمان واستمارات الموافقة المسبقة (Forms 1, 1A, 1B).</li>
-        <li><strong>تحليل البيانات والمراجع (Data Analysis & References):</strong> 5 مراجع علمية موثقة على الأقل بنظام APA.</li>
-      </ol>
-    ` : `
-      <strong>📝 Official Research Plan Structure:</strong>
-      <ol style="margin:6px 0;padding-inline-start:18px;font-size:13px;">
-        <li><strong>Rationale:</strong> Brief synopsis explaining why your research matters.</li>
-        <li><strong>Hypothesis / Engineering Goal:</strong> Clear, measurable scientific objective.</li>
-        <li><strong>Procedures:</strong> Step-by-step methodology, variables, and materials.</li>
-        <li><strong>Risk & Safety:</strong> Safety protocols and ISEF pre-approval forms (1, 1A, 1B).</li>
-        <li><strong>Data Analysis & Bibliography:</strong> Statistical analysis plan + at least 5 APA references.</li>
-      </ol>
-    `;
+    const txt = useAr
+      ? '### 📝 هيكل خطة البحث العلمي المعتمدة (ISEF):\n1. **المشكلة البحثية (Rationale):** وضّح أهمية المشكلة والأثر العلمي أو الهندسي.\n2. **الفرضية أو الهدف الهندسي:** صياغة دقيقة قابلة للقياس بالأرقام.\n3. **المنهجية والإجراءات:** الخطوات، المتغيرات (المستقل/التابع/الثابت)، والمواد.\n4. **السلامة والموافقات:** استمارات (Forms 1, 1A, 1B) قبل بدء التجربة.\n5. **تحليل البيانات والمراجع:** رسوم بيانية وإحصاء + 5 مراجع APA على الأقل.'
+      : '### 📝 Official ISEF Research Plan Structure:\n1. **Rationale:** Explain why the problem matters.\n2. **Hypothesis / Engineering Goal:** Clear and measurable.\n3. **Procedures:** Step-by-step methodology, variables, and materials.\n4. **Risk & Safety:** Pre-approval forms (1, 1A, 1B).\n5. **Data Analysis & Bibliography:** Statistical analysis + 5+ APA references.';
+    return { html: renderMarkdownToHTML(txt) + cardsHtml, plainText: txt, engine: '📚 Local Expert' };
   }
 
   if (/سيره ذاتيه|\bcv\b|resume/i.test(norm)) {
-    return useAr ? `
-      <strong>📄 قواعد بناء سيرة ذاتية أكاديمية (CV) تفوز بالمنح:</strong>
-      <ul style="margin:6px 0;padding-inline-start:18px;font-size:13px;">
-        <li>التزم بـ <strong>صفحة واحدة فقط</strong> بصيغة PDF نظيفة وواضحة.</li>
-        <li>قسّمها إلى: التعليم (Education)، الأبحاث والمشاريع (Research/Capstone)، المسابقات والجوائز، القيادة والتطوع، والمهارات التقنية.</li>
-        <li>استخدم الأرقام لإثبات الأثر (مثال: <em>«طوّرت نموذج تنقية مياه خفض التكلفة بنسبة 30%»</em>).</li>
-        <li>جرّب رفع مسودتك في <strong>فاحص المستندات</strong> للتأكد من جودتها قبل التقديم!</li>
-      </ul>
-    ` : `
-      <strong>📄 Rules for a Scholarship-Winning Academic CV:</strong>
-      <ul style="margin:6px 0;padding-inline-start:18px;font-size:13px;">
-        <li>Keep it strictly to <strong>1 Page</strong> exported as a clean PDF.</li>
-        <li>Sections: Education & Rank, Research/Capstone Projects, Honors & Competitions, Leadership, Skills.</li>
-        <li>Quantify impact (e.g., <em>"Designed water filter reducing cost by 30%"</em>).</li>
-        <li>Upload your draft to the <strong>Doc Scanner</strong> tab to verify quality!</li>
-      </ul>
-    `;
+    const txt = useAr
+      ? '### 📄 قواعد السيرة الذاتية الأكاديمية (CV) للمنح:\n- **صفحة واحدة فقط** بصيغة PDF نظيفة.\n- الأقسام: التعليم والترتيب، الأبحاث ومشاريع الكابستون، المسابقات والجوائز، القيادة والتطوع، والمهارات.\n- **استخدم الأرقام:** مثل "تحسين كفاءة الفلتر بنسبة 35% وتقليل التكلفة 40%".\n- راجع ملفك في **فاحص المستندات** داخل التطبيق قبل الرفع.'
+      : '### 📄 Scholarship Academic CV Rules:\n- Strictly **1 page** exported as clean PDF.\n- Sections: Education, Research/Capstone, Awards, Leadership, Skills.\n- **Quantify impact** with real numbers.\n- Audit it in the app **Doc Scanner** before submitting.';
+    return { html: renderMarkdownToHTML(txt) + cardsHtml, plainText: txt, engine: '📚 Local Expert' };
   }
 
-  // 3. General Scholarships or Competitions listing intent
-  const wantsComp = /مسابقه|اولمبياد|معرض|هاكاثون|competit|olympiad|isef/i.test(norm);
-  const wantsSchol = /منحه|منح|جامع|scholar|grant/i.test(norm);
-  if (wantsSchol && !wantsComp) {
-    const list = scholarshipsDB.filter(s => s.stages.includes(prof.track)).slice(0, 4);
-    const cards = (list.length ? list : scholarshipsDB.slice(0, 4)).map(s => `
-      <div class="bot-res-card">
-        <div style="font-size:11px;font-weight:800;color:var(--success);">🟢 ${useAr ? s.countryAr : s.countryEn} • ${useAr ? s.deadlineAr : s.deadlineEn}</div>
-        <h4>${useAr ? s.titleAr : s.titleEn}</h4>
-        <p>${useAr ? s.shortAr : s.shortEn}</p>
-        <button type="button" class="btn-outline" style="padding:4px 10px;" onclick="openDetailsModal('${s.id}')">${useAr ? 'التفاصيل والمهام' : 'Details & Tasks'}</button>
-      </div>
-    `).join('');
-    return `<div><strong>${useAr ? 'أبرز المنح المتاحة والمناسبة لمسارك الدراسي:' : 'Top scholarships matching your academic track:'}</strong></div>${cards}`;
-  }
-  if (wantsComp && !wantsSchol) {
-    const list = competitionsDB.filter(c => c.stages.includes(prof.track)).slice(0, 4);
-    const cards = (list.length ? list : competitionsDB.slice(0, 4)).map(c => `
-      <div class="bot-res-card">
-        <div style="font-size:11px;font-weight:800;color:var(--gold);">🏆 ${useAr ? c.deadlineAr : c.deadlineEn}</div>
-        <h4>${useAr ? c.titleAr : c.titleEn}</h4>
-        <p>${useAr ? c.shortAr : c.shortEn}</p>
-        <button type="button" class="btn-outline" style="padding:4px 10px;" onclick="openDetailsModal('${c.id}')">${useAr ? 'التفاصيل والمهام' : 'Details & Tasks'}</button>
-      </div>
-    `).join('');
-    return `<div><strong>${useAr ? 'أقوى المسابقات والأولمبيادات العلمية المناسبة لمسارك:' : 'Top science competitions & olympiads for your track:'}</strong></div>${cards}`;
+  if (/خطاب دافع|motivation|personal statement|مقال المنحه/i.test(norm)) {
+    const txt = useAr
+      ? '### ✍️ قالب خطاب الدافع (Motivation Letter) الفائز بالمنح:\n1. **الافتتاحية القوية (Hook):** قصة حقيقية أو لحظة أشعلت شغفك بتخصصك.\n2. **إنجازاتك الأكاديمية والبحثية:** اذكر مشروعك أو مسابقتك والدور الذي قمت به بالأرقام.\n3. **لماذا هذه الجامعة/المنحة تحديداً؟** اذكر معمل أو برنامج محدد فيها.\n4. **خطتك المستقبلية وأثرك:** كيف ستفيد مجتمعك ومصر بعد التخرج.'
+      : '### ✍️ Winning Motivation Letter Blueprint:\n1. **Strong Hook:** A genuine moment that sparked your passion.\n2. **Academic & Research Track Record:** Highlight projects with measurable impact.\n3. **Why This University/Grant?** Cite specific labs or programs.\n4. **Future Impact:** How you will apply your degree to solve real-world problems.';
+    return { html: renderMarkdownToHTML(txt) + cardsHtml, plainText: txt, engine: '📚 Local Expert' };
   }
 
-  // 4. Keyword match in App Database
-  const tokens = norm.replace(/[؟?!.،,]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
-  const dbHits = [];
-  [...scholarshipsDB, ...competitionsDB].forEach(item => {
-    const blob = normalizeNLP(`${item.titleAr} ${item.titleEn} ${item.countryAr} ${item.countryEn} ${item.shortAr} ${item.shortEn}`);
-    let score = 0;
-    tokens.forEach(t => { if (blob.includes(t)) score += 3; });
-    if (score >= 3) dbHits.push({ score, item });
-  });
-  if (dbHits.length) {
-    dbHits.sort((a, b) => b.score - a.score);
-    return dbHits.slice(0, 3).map(({ item }) => `
-      <div class="bot-res-card">
-        <div style="font-size:11px;font-weight:800;color:var(--success);">🟢 ${useAr ? 'من قاعدة بيانات التطبيق المعتمدة' : 'From Verified App Database'}</div>
-        <h4>${useAr ? item.titleAr : item.titleEn}</h4>
-        <p>${useAr ? item.detailsAr : item.detailsEn}</p>
-        <button type="button" class="btn-outline" style="padding:4px 10px;" onclick="openDetailsModal('${item.id}')">${useAr ? 'فتح البطاقة الكاملة' : 'Open Full Card'}</button>
-      </div>
-    `).join('');
+  if (cardsHtml) {
+    const intro = useAr
+      ? 'إليك أبرز الفرص المطابقة لسؤالك من قاعدة بيانات التطبيق المعتمدة:'
+      : 'Here are the top verified opportunities matching your question:';
+    return { html: `<p><strong>${intro}</strong></p>${cardsHtml}`, plainText: intro, engine: '📚 Verified DB' };
   }
 
-  // 5. Live External Knowledge (Wikipedia + OpenAlex) when Online
-  if (!isOnline()) {
-    return useAr
-      ? '📡 أنت حالياً في وضع الأوفلاين. هذه المعلومة خارج قاعدة التطبيق المحلية؛ اتصل بالإنترنت لجلب الشرح والأوراق العلمية مباشرة.'
-      : '📡 You are currently offline. Reconnect to fetch live verified answers and peer-reviewed papers.';
-  }
-
-  const cleanTopic = userText.replace(/[؟?!.،,]/g, ' ').replace(/^(ما هي|ما هو|كيف|اشرح|معلومات عن|what is|what are|how to|explain|tell me about)\s+/i, '').trim() || userText;
-  let html = '';
-
-  try {
-    const langCode = useAr ? 'ar' : 'en';
-    const wRes = await fetch(`https://${langCode}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanTopic)}&gsrlimit=1&prop=extracts|info&exintro=1&explaintext=1&exsentences=4&inprop=url&format=json&origin=*`);
-    const wJson = await wRes.json();
-    const page = wJson?.query?.pages ? Object.values(wJson.query.pages)[0] : null;
-    if (page && page.extract && page.extract.length > 40) {
-      html += `
-        <div class="bot-res-card">
-          <div style="font-size:11px;font-weight:800;color:var(--blue);">🌐 ${useAr ? 'مصدر معرفي موثوق' : 'Verified Knowledge Source'}</div>
-          <h4>${escHTML(page.title)}</h4>
-          <p>${escHTML(page.extract)}</p>
-          <a href="${page.fullurl}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:800;color:var(--blue);text-decoration:none;">🔗 ${useAr ? 'قراءة المصدر الأصلي ↗' : 'Read Source ↗'}</a>
-        </div>
-      `;
-    }
-  } catch {}
-
-  try {
-    const oaRes = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(cleanTopic)}&per-page=2&select=title,publication_year,doi,primary_location`);
-    if (oaRes.ok) {
-      const oaJson = await oaRes.json();
-      if (Array.isArray(oaJson.results) && oaJson.results.length) {
-        html += oaJson.results.map(w => `
+  // 3) Wikipedia fallback when online if LLM failed
+  if (isOnline()) {
+    const cleanTopic = userText.replace(/[؟?!.،,]/g, ' ').replace(/^(ما هي|ما هو|كيف|اشرح|معلومات عن|what is|what are|how to|explain|tell me about)\s+/i, '').trim() || userText;
+    try {
+      const wRes = await fetch(`https://${useAr ? 'ar' : 'en'}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanTopic)}&gsrlimit=1&prop=extracts|info&exintro=1&explaintext=1&exsentences=5&inprop=url&format=json&origin=*`);
+      const wJson = await wRes.json();
+      const page = wJson?.query?.pages ? Object.values(wJson.query.pages)[0] : null;
+      if (page && page.extract && page.extract.length > 40) {
+        const html = `
           <div class="bot-res-card">
-            <div style="font-size:11px;font-weight:800;color:var(--blue);">📄 ${useAr ? 'ورقة علمية محكّمة (OpenAlex)' : 'Peer-Reviewed Paper (OpenAlex)'} ${w.publication_year || ''}</div>
-            <h4>${escHTML(w.title)}</h4>
-            <a href="${w.doi || w.primary_location?.landing_page_url || `https://scholar.google.com/scholar?q=${encodeURIComponent(w.title)}`}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:800;color:var(--blue);text-decoration:none;">🔗 ${useAr ? 'فتح الدراسة ↗' : 'Open Paper ↗'}</a>
+            <div style="font-size:11px;font-weight:800;color:var(--blue);">🌐 ${useAr ? 'مصدر معرفي موثوق' : 'Verified Knowledge Source'}</div>
+            <h4>${escHTML(page.title)}</h4>
+            <p>${escHTML(page.extract)}</p>
+            <a href="${page.fullurl}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:800;color:var(--blue);text-decoration:none;">🔗 ${useAr ? 'قراءة المصدر الأصلي ↗' : 'Read Source ↗'}</a>
           </div>
-        `).join('');
+        `;
+        return { html, plainText: page.extract, engine: '🌐 Wikipedia' };
       }
-    }
-  } catch {}
-
-  if (!html) {
-    html = `
-      <div>${useAr ? `يمكنك استكشاف المصادر الأكاديمية الرسمية حول <strong>«${escHTML(cleanTopic)}»</strong> مباشرة:` : `Explore verified academic portals for <strong>"${escHTML(cleanTopic)}"</strong>:`}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <a href="https://www.ekb.eg/" target="_blank" rel="noopener noreferrer" class="btn-outline">🏛️ ${useAr ? 'بنك المعرفة المصري' : 'EKB'}</a>
-        <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(cleanTopic)}" target="_blank" rel="noopener noreferrer" class="btn-outline">🎓 Google Scholar</a>
-      </div>
-    `;
+    } catch {}
   }
-  return html;
+
+  const offMsg = useAr
+    ? '📡 تعذر الوصول للذكاء الاصطناعي الحي حالياً (تأكد من الاتصال بالإنترنت أو أضف مفتاح Gemini المجاني من زر ⚙️ بالأعلى للحصول على إجابات فائقة السرعة لأي سؤال).'
+    : '📡 Live AI is currently unreachable (check your connection or add a free Gemini API Key via ⚙️ above for ultra-fast answers to any question).';
+  return { html: `<p>${offMsg}</p>`, plainText: offMsg, engine: '📡 Offline' };
 }
 
 async function sendChatMessage() {
@@ -3061,15 +3654,16 @@ async function sendChatMessage() {
   const box = document.getElementById('chatMessages');
   const typing = document.createElement('div');
   typing.className = 'msg bot';
-  typing.innerHTML = `<div class="bubble-bot" style="color:var(--muted);font-weight:700;">⏳ ${currentLang === 'ar' ? 'جاري البحث وتجهيز الإجابة...' : 'Searching & preparing answer...'}</div>`;
+  typing.innerHTML = `<div class="bubble-bot" style="color:var(--muted);font-weight:700;">✨ ${currentLang === 'ar' ? 'المستشار الذكي يفكر ويجهز لك أفضل إجابة...' : 'AI Advisor is thinking & crafting the best answer...'}</div>`;
   box.appendChild(typing);
   box.scrollTop = box.scrollHeight;
 
-  const replyHtml = await generateHybridReply(text, msgs);
+  trackAdminActivity('استخدام المستشار الذكي (AI Chat)', `السؤال: ${text}`, true);
+  const replyObj = await generateHybridReply(text, msgs.slice(0, -1));
   typing.remove();
 
   const updated = loadActiveChat();
-  updated.push({ role: 'bot', html: replyHtml, ts: Date.now() });
+  updated.push({ role: 'bot', html: replyObj.html, plainText: replyObj.plainText || '', engine: replyObj.engine || '', ts: Date.now() });
   saveActiveChat(updated);
   renderChatThread();
 }
@@ -3139,6 +3733,113 @@ function deleteSavedChat(idx) {
   renderChatThread();
 }
 
+// ==================== 10B. RATING & FEEDBACK ENGINE ====================
+let selectedRatingStars = 5;
+let selectedFeedbackCategory = 'general';
+
+function getFeedbackList() {
+  try { return JSON.parse(localStorage.getItem('ssa_feedback_' + getUserKey()) || '[]'); } catch { return []; }
+}
+function saveFeedbackList(list) {
+  localStorage.setItem('ssa_feedback_' + getUserKey(), JSON.stringify(list));
+}
+
+function updateStarLabel() {
+  const isAr = currentLang === 'ar';
+  const labelsAr = { 1: 'يحتاج تحسين كبير 😕', 2: 'مقبول 🙂', 3: 'جيد 👍', 4: 'ممتاز جداً 🌟', 5: 'رائع ومبهر! 🏆' };
+  const labelsEn = { 1: 'Needs Improvement 😕', 2: 'Fair 🙂', 3: 'Good 👍', 4: 'Very Good 🌟', 5: 'Outstanding! 🏆' };
+  const el = document.getElementById('fbStarLabel');
+  if (el) el.textContent = `${selectedRatingStars}/5 — ${isAr ? labelsAr[selectedRatingStars] : labelsEn[selectedRatingStars]}`;
+}
+
+function setRatingStars(n) {
+  selectedRatingStars = n;
+  document.querySelectorAll('#fbStarRow .star-btn').forEach(btn => {
+    const val = Number(btn.getAttribute('data-star'));
+    btn.classList.toggle('active', val <= n);
+  });
+  updateStarLabel();
+}
+
+function selectFeedbackCat(cat, el) {
+  selectedFeedbackCategory = cat;
+  document.querySelectorAll('#fbCatsRow .fb-cat-pill').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function openFeedbackModal() {
+  setRatingStars(5);
+  document.getElementById('fbCommentInput').value = '';
+  document.getElementById('feedbackModal').classList.add('open');
+}
+
+function closeFeedbackModal() {
+  document.getElementById('feedbackModal').classList.remove('open');
+}
+
+function submitUserFeedback() {
+  const comment = document.getElementById('fbCommentInput').value.trim();
+  if (!comment) {
+    return showToast('يرجى كتابة رأيك أو ملاحظتك قبل الإرسال.', 'Please write your feedback before submitting.', 'error', '⚠️');
+  }
+  const catNames = {
+    general: currentLang === 'ar' ? 'رأي عام' : 'General',
+    feature: currentLang === 'ar' ? 'اقتراح ميزة' : 'Feature Idea',
+    ai: currentLang === 'ar' ? 'المستشار الذكي' : 'AI Advisor',
+    bug: currentLang === 'ar' ? 'الإبلاغ عن مشكلة' : 'Report Issue'
+  };
+  const entry = {
+    id: Date.now(),
+    stars: selectedRatingStars,
+    category: selectedFeedbackCategory,
+    categoryLabel: catNames[selectedFeedbackCategory] || selectedFeedbackCategory,
+    comment,
+    date: new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US')
+  };
+  const list = getFeedbackList();
+  list.unshift(entry);
+  saveFeedbackList(list);
+
+  // إرسال التقييم والرأي فوراً إلى Gmail و WhatsApp
+  const starsVisual = '⭐'.repeat(selectedRatingStars);
+  trackAdminActivity(
+    'تقييم وإبداء رأي جديد ⭐',
+    `التقييم: ${selectedRatingStars}/5 (${starsVisual}) | التصنيف: ${entry.categoryLabel} | الرأي: ${comment}`,
+    true
+  );
+
+  closeFeedbackModal();
+  renderProfileFeedbacks();
+  showToast('شكراً لك! تم إرسال تقييمك ورأيك بنجاح 🌟', 'Thank you! Your rating & feedback have been sent 🌟', 'success', '⭐');
+}
+
+function renderProfileFeedbacks() {
+  const box = document.getElementById('profFeedbackList');
+  const avgEl = document.getElementById('profFbAvg');
+  if (!box) return;
+  const list = getFeedbackList();
+  const isAr = currentLang === 'ar';
+
+  if (!list.length) {
+    if (avgEl) avgEl.textContent = isAr ? 'لم تقم بإضافة تقييم بعد' : 'No reviews submitted yet';
+    box.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">${isAr ? 'شاركنا رأيك وتقييمك للتطبيق وسنستمع لكل اقتراح!' : 'Share your rating and ideas to help us improve!'}</div>`;
+    return;
+  }
+
+  const avg = (list.reduce((a, b) => a + (b.stars || 5), 0) / list.length).toFixed(1);
+  if (avgEl) avgEl.textContent = isAr ? `متوسط تقييمك: ${avg}/5 ⭐ (${list.length} تقييم)` : `Your Avg Rating: ${avg}/5 ⭐ (${list.length} reviews)`;
+
+  box.innerHTML = list.slice(0, 5).map(fb => `
+    <div class="fb-review-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong style="color:var(--gold);">${'★'.repeat(fb.stars)}${'☆'.repeat(5 - fb.stars)} (${fb.stars}/5)</strong>
+        <span style="font-size:11px;color:var(--muted);">${escHTML(fb.categoryLabel)} • ${escHTML(fb.date)}</span>
+      </div>
+      <div style="color:var(--text-2);line-height:1.6;">${escHTML(fb.comment)}</div>
+    </div>
+  `).join('');
+}
+
 // ==================== 11. REAL CLIENT-SIDE DOCUMENT & CV AUDITOR ====================
 function previewDocFile() {
   const file = document.getElementById('docFileInput').files[0];
@@ -3171,6 +3872,7 @@ function runDocumentAudit() {
 
   if (file.type === 'application/pdf') {
     const score = sizeOk ? 92 : 74;
+    trackAdminActivity('استخدام فاحص المستندات والـ CV', `الملف: ${file.name} | النوع: ${docType} | النتيجة: ${score}%`, true);
     box.innerHTML = buildAuditHTML(score, [
       { label: isAr ? 'صيغة الملف' : 'File Format', val: 'PDF ✅', ok: true },
       { label: isAr ? 'حجم الملف (الحد المثالي < 5MB)' : 'File Size (Ideal < 5MB)', val: `${sizeMB.toFixed(2)} MB ${sizeOk ? '✅' : '⚠️'}`, ok: sizeOk },
@@ -3213,6 +3915,7 @@ function runDocumentAudit() {
     const sharpOk = avgSharp >= 8;
 
     let score = 40 + (resOk ? 20 : 8) + (sizeOk ? 15 : 5) + (lightOk ? 12 : 4) + (sharpOk ? 13 : 4);
+    trackAdminActivity('استخدام فاحص المستندات والـ CV', `الملف: ${file.name} | النوع: ${docType} | النتيجة: ${score}%`, true);
     box.innerHTML = buildAuditHTML(score, [
       { label: isAr ? 'الدقة البصرية (Resolution)' : 'Image Resolution', val: `${w}×${h}px ${resOk ? '✅' : '⚠️'}`, ok: resOk },
       { label: isAr ? 'الإضاءة والتباين' : 'Lighting & Exposure', val: `${Math.round(avgLum)}/255 ${lightOk ? '✅' : '⚠️'}`, ok: lightOk },
@@ -3261,6 +3964,7 @@ function renderProfileView() {
   document.getElementById('editName').value = prof.name || '';
   document.getElementById('editTrack').value = prof.track || 'stem';
   document.getElementById('editField').value = prof.interest || 'all';
+  renderProfileFeedbacks();
 
   const savedBox = document.getElementById('profSavedList');
   if (!saved.length) {
@@ -3301,6 +4005,7 @@ function saveProfileEdits() {
   document.getElementById('filterStage').value = newTrack;
   document.getElementById('filterField').value = newField;
   refreshAllViews();
+  trackAdminActivity('تعديل الملف الأكاديمي', `الاسم: ${newName} | المسار: ${newTrack} | المجال: ${newField}`, true);
   showToast('تم حفظ تعديلات ملفك الأكاديمي بنجاح!', 'Academic profile updated!', 'success', '✅');
 }
 
@@ -3318,6 +4023,7 @@ function exportUserData() {
   a.href = URL.createObjectURL(blob);
   a.download = 'smart-student-advisor-backup.json';
   a.click();
+  trackAdminActivity('تصدير نسخة احتياطية للبيانات', 'smart-student-advisor-backup.json', true);
   showToast('تم تحميل نسخة احتياطية من بياناتك!', 'Backup file downloaded!', 'info', '⬇️');
 }
 
