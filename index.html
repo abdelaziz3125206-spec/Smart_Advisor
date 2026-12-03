@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#101D36">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مرشد الطالب">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23101D36'/%3E%3Ccircle cx='256' cy='220' r='130' fill='%231D4ED8'/%3E%3Cpolygon points='256,95 370,145 256,195 142,145' fill='%230E1C36' stroke='%23F5B841' stroke-width='10'/%3E%3Cpath d='M96 355C150 320 205 325 256 360C307 325 362 320 416 355L396 405C345 375 298 380 256 410C214 380 167 375 116 405Z' fill='%23FFFBEB' stroke='%23F5B841' stroke-width='10'/%3E%3C/svg%3E">
   <title id="pageTitle">مرشد الطالب الذكي | Smart Student Advisor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -810,6 +816,70 @@
     }
 
     
+    /* ==================== PWA INSTALL & LIVE RADAR ==================== */
+    .pwa-install-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      color: #101D36;
+      border: none;
+      border-radius: 99px;
+      padding: 5px 13px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 184, 65, 0.38);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .pwa-install-pill:hover { transform: translateY(-1px); filter: brightness(0.96); }
+    .live-radar-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--blue);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .live-opp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--blue);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .live-opp-card.comp { border-inline-start-color: var(--gold); }
+    .live-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .live-opp-card.comp .live-badge {
+      background: var(--gold-soft);
+      color: #9A6700;
+    }
+    html.dark-mode .live-opp-card.comp .live-badge { color: var(--gold-2); }
+
     /* ==================== RATING & FEEDBACK ==================== */
     .rate-cta-banner {
       background: linear-gradient(135deg, var(--navy), var(--navy-2));
@@ -1186,6 +1256,7 @@
       <div class="auth-top-controls">
         <button type="button" class="mini-pill" onclick="toggleTheme()" id="authThemeBtn">🌙</button>
         <button type="button" class="mini-pill" onclick="toggleLanguage()" id="authLangBtn">🌐 EN</button>
+        <button type="button" class="pwa-install-pill pwa-install-trigger" onclick="triggerPWAInstall()" id="authInstallBtn">⬇️ تثبيت التطبيق</button>
       </div>
       <svg width="56" height="48" viewBox="0 0 80 68" fill="none">
         <polygon points="40,8 72,21 40,34 8,21" fill="#101D36" stroke="#E2A336" stroke-width="2.2"/>
@@ -1306,6 +1377,7 @@
             <button type="button" class="hero-pill" onclick="toggleLanguage()" id="hLangBtn"></button>
             <button type="button" class="hero-pill" onclick="toggleTheme()" id="hThemeBtn"></button>
             <button type="button" class="hero-pill" onclick="toggleOfflineMode()" id="hOfflineBtn"></button>
+            <button type="button" class="pwa-install-pill pwa-install-trigger" onclick="triggerPWAInstall()" id="pwaInstallBtn">⬇️ تحميل التطبيق</button>
           </div>
           <div style="display:flex;align-items:center;gap:7px;">
             <button type="button" class="bell-btn" onclick="openNotifModal()" aria-label="Notifications">
@@ -1404,6 +1476,15 @@
         </div>
       </div>
 
+      <div id="liveFeedBar" class="live-radar-bar">
+        <div>
+          <div style="font-size:13.5px;font-weight:900;color:var(--text);" id="liveRadarTitle">🌐 رادار المنح والمسابقات المحدث تلقائياً</div>
+          <div id="liveFeedStatus" style="font-size:11.5px;color:var(--muted);margin-top:2px;">مربوط بـ 5 مصادر عالمية موثوقة (منح، هاكاثونات، مسابقات دولية)</div>
+        </div>
+        <button type="button" class="btn-primary" id="btnSyncLiveOpps" onclick="syncLiveOpportunities(true)" style="width:auto;padding:8px 14px;font-size:12px;">🔄 تحديث الفرص الآن</button>
+      </div>
+      <div id="liveOppsContainer"></div>
+
       <div id="oppsCountBar" style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px;"></div>
       <div id="oppsResultsContainer"></div>
       <div id="refsResultsContainer" style="display:none;"></div>
@@ -1477,14 +1558,15 @@
             <div class="form-group" style="margin-bottom:8px;">
               <label for="aiProviderSelect" id="lblAIProvider"></label>
               <select id="aiProviderSelect" onchange="saveAISettings()">
+                <option value="groq">⚡ Groq (Llama 3.3 — سريع ومجاني)</option>
                 <option value="auto" id="optAIAuto"></option>
                 <option value="gemini">Google Gemini (API Key)</option>
-                <option value="openai">OpenAI / Groq / OpenRouter (API Key)</option>
+                <option value="openai">OpenAI / OpenRouter (API Key)</option>
               </select>
             </div>
             <div class="form-group" style="margin-bottom:8px;">
               <label for="aiApiKeyInput" id="lblAIKey"></label>
-              <input type="password" id="aiApiKeyInput" placeholder="AIza... / sk-..." oninput="saveAISettings()">
+              <input type="password" id="aiApiKeyInput" placeholder="gsk_... / AIza... / sk-..." oninput="saveAISettings()">
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -2559,6 +2641,10 @@ function applyLanguage() {
     lblAIKey: isAr ? 'مفتاح API (اختياري):' : 'API Key (Optional):',
     lblAICitations: isAr ? 'إرفاق مراجع وأوراق علمية موثقة عند الحاجة' : 'Attach verified academic citations when relevant',
     btnCloseAISet: isAr ? 'تم ✓' : 'Done ✓',
+    pwaInstallBtn: isAr ? '⬇️ تحميل التطبيق' : '⬇️ Install App',
+    authInstallBtn: isAr ? '⬇️ تثبيت التطبيق' : '⬇️ Install App',
+    liveRadarTitle: isAr ? '🌐 رادار المنح والمسابقات المحدث تلقائياً' : '🌐 Live Scholarships & Competitions Radar',
+    btnSyncLiveOpps: isAr ? '🔄 تحديث الفرص الآن' : '🔄 Sync Live Now',
     navHome: isAr ? 'الرئيسية' : 'Home',
     navOpps: isAr ? 'الفرص' : 'Opportunities',
     navJourney: isAr ? 'خطتي' : 'Journey',
@@ -2794,6 +2880,8 @@ function setOppsCategory(cat) {
   document.getElementById('masterGuideWrap').style.display = isRefs ? 'none' : 'block';
   document.getElementById('oppsFilterControls').style.display = isRefs ? 'none' : 'block';
   document.getElementById('oppsCountBar').style.display = isRefs ? 'none' : 'block';
+  const lfb = document.getElementById('liveFeedBar'); if (lfb) lfb.style.display = isRefs ? 'none' : 'flex';
+  const loc = document.getElementById('liveOppsContainer'); if (loc) loc.style.display = isRefs ? 'none' : 'block';
   document.getElementById('oppsResultsContainer').style.display = isRefs ? 'none' : 'block';
   document.getElementById('refsResultsContainer').style.display = isRefs ? 'block' : 'none';
   if (!isRefs) renderOpportunities();
@@ -2861,6 +2949,7 @@ function renderMasterGuide() {
 }
 
 function renderOpportunities() {
+  try { const _c = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || 'null'); if (_c && _c.items) renderLiveOpportunities(_c.items, _c.updatedAt); } catch {}
   const stage = document.getElementById('filterStage').value;
   const field = document.getElementById('filterField').value;
   const q = (document.getElementById('oppsSearchInput').value || '').trim().toLowerCase();
@@ -3186,11 +3275,17 @@ function saveActiveChat(m) { localStorage.setItem(getActiveChatKey(), JSON.strin
 function loadSavedChats() { try { return JSON.parse(localStorage.getItem(getSavedChatsKey()) || '[]'); } catch { return []; } }
 function saveSavedChatsList(l) { localStorage.setItem(getSavedChatsKey(), JSON.stringify(l)); }
 
+const DEFAULT_GROQ_KEY = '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';
+
 function getAISettings() {
+  const defaults = { provider: 'groq', apiKey: DEFAULT_GROQ_KEY, citations: true };
   try {
-    return Object.assign({ provider: 'auto', apiKey: '', citations: true }, JSON.parse(localStorage.getItem('ssa_ai_settings') || '{}'));
+    const saved = JSON.parse(localStorage.getItem('ssa_ai_settings') || '{}');
+    const merged = Object.assign(defaults, saved);
+    if (!merged.apiKey && merged.provider === 'groq') merged.apiKey = DEFAULT_GROQ_KEY;
+    return merged;
   } catch {
-    return { provider: 'auto', apiKey: '', citations: true };
+    return defaults;
   }
 }
 
@@ -3200,12 +3295,13 @@ function loadAISettingsUI() {
   const kEl = document.getElementById('aiApiKeyInput');
   const cEl = document.getElementById('aiCitationsToggle');
   const pill = document.getElementById('aiEngineStatusPill');
-  if (pEl) pEl.value = s.provider || 'auto';
+  if (pEl) pEl.value = s.provider || 'groq';
   if (kEl) kEl.value = s.apiKey || '';
   if (cEl) cEl.checked = s.citations !== false;
   if (pill) {
-    if (s.provider === 'gemini' && s.apiKey) pill.textContent = '✨ Gemini Pro Active';
-    else if (s.provider === 'openai' && s.apiKey) pill.textContent = '✨ OpenAI Pro Active';
+    if ((s.provider === 'groq' || (s.apiKey || '').startsWith('gsk_')) && s.apiKey) pill.textContent = '⚡ Groq Llama 3.3 Active';
+    else if (s.provider === 'gemini' && s.apiKey) pill.textContent = '✨ Gemini Pro Active';
+    else if (s.provider === 'openai' && s.apiKey) pill.textContent = '✨ OpenAI / OpenRouter Active';
     else pill.textContent = currentLang === 'ar' ? '⚡ ذكاء اصطناعي حي (مجاني)' : '⚡ Live Free AI';
   }
 }
@@ -3353,22 +3449,48 @@ async function callProLLM(userText, history, useAr) {
     } catch {}
   }
 
-  // 2) User-configured OpenAI-compatible API Key
-  if (settings.provider === 'openai' && settings.apiKey) {
+  // 2) Groq / OpenRouter / OpenAI API Key (Auto-routed by provider or key prefix)
+  const effectiveKey = (settings.apiKey || (settings.provider === 'groq' ? DEFAULT_GROQ_KEY : '')).trim();
+  if ((settings.provider === 'groq' || settings.provider === 'openai' || effectiveKey.startsWith('gsk_') || effectiveKey.startsWith('sk-')) && effectiveKey) {
     try {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      const isGroq = settings.provider === 'groq' || effectiveKey.startsWith('gsk_');
+      const isOpenRouter = effectiveKey.startsWith('sk-or-');
+      const endpoint = isGroq
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : isOpenRouter
+          ? 'https://openrouter.ai/api/v1/chat/completions'
+          : 'https://api.openai.com/v1/chat/completions';
+      const model = isGroq
+        ? 'llama-3.3-70b-versatile'
+        : isOpenRouter
+          ? 'google/gemini-2.0-flash-exp:free'
+          : 'gpt-4o-mini';
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${effectiveKey}`
+      };
+      if (isOpenRouter) {
+        headers['HTTP-Referer'] = window.location.origin;
+        headers['X-Title'] = 'Smart Student Advisor';
+      }
+
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey}` },
+        headers,
         body: JSON.stringify({
-          model: 'gpt-4o-mini',
+          model,
           messages: [{ role: 'system', content: sysPrompt }, ...recentTurns, { role: 'user', content: userText }],
-          temperature: 0.65
+          temperature: 0.65,
+          max_tokens: 1600
         })
       });
       if (res.ok) {
         const data = await res.json();
         const txt = data?.choices?.[0]?.message?.content;
-        if (txt && txt.trim()) return { text: txt.trim(), engine: '✨ OpenAI Pro' };
+        if (txt && txt.trim()) {
+          return { text: txt.trim(), engine: isGroq ? '⚡ Groq Llama 3.3' : (isOpenRouter ? '✨ OpenRouter Pro' : '✨ OpenAI Pro') };
+        }
       }
     } catch {}
   }
@@ -4048,6 +4170,197 @@ function importUserData(ev) {
   reader.readAsText(file);
 }
 
+// ==================== 12B. PWA SMART INSTALLER ====================
+let deferredInstallPrompt = null;
+
+function isAppInstalled() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+    window.navigator.standalone === true ||
+    document.referrer.includes('android-app://')
+  );
+}
+
+function updateInstallBtnVisibility() {
+  const btns = document.querySelectorAll('.pwa-install-trigger');
+  if (!btns.length) return;
+  if (isAppInstalled()) {
+    btns.forEach(b => { b.style.display = 'none'; });
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const shouldShow = Boolean(deferredInstallPrompt) || isIOS;
+  btns.forEach(b => { b.style.display = shouldShow ? 'inline-flex' : 'none'; });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    updateInstallBtnVisibility();
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallBtnVisibility();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  document.querySelectorAll('.pwa-install-trigger').forEach(b => { b.style.display = 'none'; });
+  trackAdminActivity('تثبيت التطبيق (PWA Installed)', `الجهاز: ${getDeviceSummary()}`, true);
+  showToast('تم تثبيت التطبيق بنجاح على جهازك! 🎉', 'App installed successfully on your device! 🎉', 'success', '📲');
+});
+
+async function triggerPWAInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      document.querySelectorAll('.pwa-install-trigger').forEach(b => { b.style.display = 'none'; });
+    }
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAr = currentLang === 'ar';
+  const msg = isIOS
+    ? (isAr
+        ? 'لتثبيت التطبيق على الآيفون أو الآيباد:\n1. اضغط على زر المشاركة (Share ⬆️) أسفل المتصفح.\n2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).'
+        : 'To install on iPhone/iPad:\n1. Tap the Share button (⬆️) at the bottom.\n2. Tap "Add to Home Screen".')
+    : (isAr
+        ? 'لتثبيت التطبيق على جهازك:\nاضغط على أيقونة التثبيت في شريط العنوان بالأعلى، أو افتح قائمة المتصفح واختر "تثبيت التطبيق / Install App".'
+        : 'To install the app:\nClick the install icon in your browser address bar, or open the menu and select "Install App".');
+  alert(msg);
+}
+
+// ==================== 12C. LIVE SCHOLARSHIPS & COMPETITIONS RADAR ====================
+const TRUSTED_LIVE_FEEDS = [
+  { name: 'Opportunities for Youth', type: 'schol', url: 'https://opportunitiesforyouth.org/feed/' },
+  { name: 'Scholarship Positions', type: 'schol', url: 'https://scholarship-positions.com/feed/' },
+  { name: 'Youth Opportunities', type: 'comp', url: 'https://www.youthop.com/feed' },
+  { name: 'Opportunity Desk', type: 'schol', url: 'https://opportunitydesk.org/feed/' },
+  { name: 'Devpost Hackathons', type: 'comp', url: 'https://devpost.com/hackathons.rss' }
+];
+const LIVE_CACHE_KEY = 'ssa_live_opps_v1';
+const LIVE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+async function fetchFeedItems(feed) {
+  const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+  try {
+    const res = await fetch(apiUrl);
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (data.status !== 'ok' || !Array.isArray(data.items)) return [];
+    return data.items.slice(0, 6).map(item => {
+      const title = (item.title || '').trim();
+      const isComp = feed.type === 'comp' || /hackathon|competition|contest|challenge|olympiad|award|prize|مسابق/i.test(title);
+      return {
+        title,
+        link: item.link || '#',
+        date: item.pubDate ? item.pubDate.split(' ')[0] : new Date().toISOString().slice(0, 10),
+        source: feed.name,
+        category: isComp ? 'comp' : 'schol',
+        snippet: (item.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 145)
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+function renderLiveOpportunities(items, updatedAt) {
+  const box = document.getElementById('liveOppsContainer');
+  const statusEl = document.getElementById('liveFeedStatus');
+  if (!box) return;
+  const isAr = currentLang === 'ar';
+
+  if (statusEl && updatedAt) {
+    const t = new Date(updatedAt).toLocaleString(isAr ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    statusEl.textContent = isAr
+      ? `آخر تحديث حي: ${t} • تم جلب ${items.length} منحة ومسابقة جديدة من 5 مصادر موثوقة`
+      : `Last live sync: ${t} • Fetched ${items.length} new scholarships & competitions from 5 trusted portals`;
+  }
+
+  let visible = items || [];
+  if (currentOppsCat === 'schol') visible = visible.filter(x => x.category === 'schol');
+  else if (currentOppsCat === 'comp') visible = visible.filter(x => x.category === 'comp');
+  else if (currentOppsCat === 'saved') visible = [];
+
+  if (!visible.length) {
+    box.innerHTML = '';
+    return;
+  }
+
+  box.innerHTML = `
+    <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:var(--blue);">
+      🔥 ${isAr ? 'أحدث المنح والمسابقات المضافة عالمياً (تحديث مباشر)' : 'Latest Global Scholarships & Competitions (Live Feed)'}
+    </div>
+    <div class="live-grid">
+      ${visible.slice(0, 10).map(op => `
+        <div class="live-opp-card ${op.category === 'comp' ? 'comp' : ''}">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+              <span class="live-badge">${op.category === 'comp' ? (isAr ? '🏆 مسابقة / هاكاثون' : '🏆 Competition') : (isAr ? '🎓 منحة / فرصة' : '🎓 Scholarship')}</span>
+              <span style="font-size:10.5px;color:var(--muted);">${escHTML(op.date)}</span>
+            </div>
+            <h4 style="margin:0 0 5px;font-size:13px;font-weight:800;line-height:1.45;color:var(--text);">${escHTML(op.title)}</h4>
+            <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.5;">${escHTML(op.snippet)}...</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
+            <span style="font-size:10.5px;font-weight:700;color:var(--muted);">📡 ${escHTML(op.source)}</span>
+            <a href="${escHTML(op.link)}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:800;color:var(--blue);text-decoration:none;">${isAr ? 'التقديم الرسمي ↗' : 'Official Link ↗'}</a>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function syncLiveOpportunities(force = false) {
+  const btn = document.getElementById('btnSyncLiveOpps');
+  const statusEl = document.getElementById('liveFeedStatus');
+  const isAr = currentLang === 'ar';
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || 'null');
+    if (!force && cached && Date.now() - cached.updatedAt < LIVE_CACHE_TTL_MS && cached.items?.length) {
+      renderLiveOpportunities(cached.items, cached.updatedAt);
+      return;
+    }
+  } catch {}
+
+  if (!isOnline()) {
+    if (statusEl) statusEl.textContent = isAr ? '📡 وضع الأوفلاين — عرض الفرص المحفوظة محلياً' : '📡 Offline mode — showing cached opportunities';
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.textContent = isAr ? '⏳ جاري التحديث...' : '⏳ Syncing...'; }
+  if (statusEl) statusEl.textContent = isAr ? 'جاري الاتصال بالمصادر العالمية لجلب أحدث المنح والمسابقات...' : 'Connecting to global portals for new opportunities...';
+
+  const results = await Promise.all(TRUSTED_LIVE_FEEDS.map(fetchFeedItems));
+  const merged = results
+    .flat()
+    .filter((v, i, a) => v.title && a.findIndex(x => x.link === v.link) === i)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const now = Date.now();
+  if (merged.length) {
+    localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ updatedAt: now, items: merged }));
+    renderLiveOpportunities(merged, now);
+    if (force) {
+      trackAdminActivity('تحديث رادار المنح والمسابقات الحية', `تم جلب ${merged.length} فرصة`, false);
+      showToast(`تم تحديث ${merged.length} منحة ومسابقة جديدة!`, `Synced ${merged.length} new opportunities!`, 'success', '🌐');
+    }
+  } else if (statusEl) {
+    statusEl.textContent = isAr ? 'تعذر الاتصال بالمصادر الحية حالياً — حاول مجدداً بعد قليل.' : 'Could not reach live feeds right now — please retry shortly.';
+  }
+
+  if (btn) { btn.disabled = false; btn.textContent = isAr ? '🔄 تحديث الفرص الآن' : '🔄 Sync Live Now'; }
+}
+
 // ==================== 13. INITIALIZATION ====================
 function initApp() {
   applyLanguage();
@@ -4062,6 +4375,7 @@ function initApp() {
   }
 }
 initApp();
+setTimeout(() => { updateInstallBtnVisibility(); syncLiveOpportunities(false); }, 1000);
 </script>
 </body>
 </html>
